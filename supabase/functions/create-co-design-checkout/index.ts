@@ -69,7 +69,7 @@ Deno.serve(async (req) => {
     const variantConfig = CO_CREATION_PLANS[data.variant];
     const prices = await stripe.prices.list({ lookup_keys: [variantConfig.lookupKey], limit: 1 });
     if (!prices.data.length) throw new Error(`Price not found for ${variantConfig.lookupKey}`);
-    let stripePrice = prices.data[0];
+    const stripePrice = prices.data[0];
     if (stripePrice.unit_amount !== variantConfig.price || stripePrice.currency !== "gbp" ||
         (data.variant === "monthly" ? stripePrice.recurring?.interval !== "month" || stripePrice.recurring?.interval_count !== 1 : stripePrice.type !== "one_time")) {
       throw new Error("The configured price does not match this plan");
@@ -128,22 +128,6 @@ Deno.serve(async (req) => {
     const productDescription = product.name;
     const isMonthly = data.variant === "monthly";
 
-    // Automatic tax requires an explicit tax behaviour. Preserve the advertised
-    // totals and permanent lookup key when the catalogue price is unspecified.
-    if (stripePrice.tax_behavior === "unspecified") {
-      stripePrice = await stripe.prices.create({
-        product: productId,
-        currency: "gbp",
-        unit_amount: variantConfig.price,
-        tax_behavior: "inclusive",
-        lookup_key: variantConfig.lookupKey,
-        transfer_lookup_key: true,
-        nickname: productDescription,
-        metadata: stripePrice.metadata,
-        ...(isMonthly ? { recurring: { interval: "month" } } : {}),
-      });
-    }
-
     const session = await stripe.checkout.sessions.create({
       line_items: [{ price: stripePrice.id, quantity: 1 }],
       mode: isMonthly ? "subscription" : "payment",
@@ -151,7 +135,6 @@ Deno.serve(async (req) => {
       return_url: data.returnUrl,
       customer: customerId,
       customer_update: { name: "auto", address: "auto" },
-      automatic_tax: { enabled: true },
       ...(!isMonthly && { invoice_creation: {
         enabled: true,
         invoice_data: {

@@ -52,7 +52,7 @@ const CoDesignBuyerConfirmation = ({ name, amountPaid, variant }: Props) => {
           <Text style={text}>
             {plan.legacy
               ? (six ? 'Your booking includes six weekly 90-minute sessions, a written write-up after every call, and async access throughout the six weeks.' : 'Your booking includes one 90-minute session.')
-              : "One 60-minute session every week, working live in your own workspace. A written write-up after every call. Resources and templates as we go. Async questions between sessions."}
+              : "One 60-minute session every week, working live in your own workspace. A written write-up after every call. Resources and templates as we go. Your own Slack channel with me between sessions."}
           </Text>
           {!plan.legacy && <Text style={text}>{variant === 'co-creation-monthly' ? '£1,600 a month. Two-month minimum.' : '£3,000 for your first two months.'}</Text>}
 

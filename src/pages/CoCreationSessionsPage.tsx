@@ -16,7 +16,7 @@ const features = [
   "One 60-minute session every week, working live in your own workspace",
   "A written write-up after every call",
   "Resources and templates as we go",
-  "Async questions between sessions",
+  "Your own Slack channel with me between sessions",
   "A two-month minimum, so there is time to build something that holds",
 ];
 const examples = [
@@ -69,6 +69,23 @@ export default function CoCreationSessionsPage() {
             <section>
               <h2 className="font-serif-pro text-3xl font-normal italic">The kind of thing we build together</h2>
               <div className="mt-6 space-y-7">{examples.map(example => <div key={example.title}><h3 className="text-lg font-medium">{example.title}</h3><p className="mt-2 text-[15.5px] leading-relaxed text-ink-soft">{example.body}</p></div>)}</div>
+            </section>
+            <section>
+              <h2 className="font-serif-pro text-3xl font-normal italic">How the sessions work</h2>
+              <div className="mt-6 space-y-7">
+                <div>
+                  <h3 className="text-lg font-medium">Sessions are one-to-one</h3>
+                  <p className="mt-2 text-[15.5px] leading-relaxed text-ink-soft">It's you and me in the room. If you'd like to bring in a colleague, that becomes team consulting and is priced differently, so <Button variant="link" className="h-auto p-0 text-inherit text-[15.5px] underline underline-offset-4" onClick={() => setIntroOpen(true)}>talk to me first</Button>.</p>
+                </div>
+                <div>
+                  <h3 className="text-lg font-medium">Slack for the length of the engagement</h3>
+                  <p className="mt-2 text-[15.5px] leading-relaxed text-ink-soft">You get a Slack user and a dedicated channel with me. Access is removed when the engagement ends.</p>
+                </div>
+                <div>
+                  <h3 className="text-lg font-medium">Workshops and other services</h3>
+                  <p className="mt-2 text-[15.5px] leading-relaxed text-ink-soft">If you're also thinking about a workshop or a larger build, that's worth <Button variant="link" className="h-auto p-0 text-inherit text-[15.5px] underline underline-offset-4" onClick={() => setIntroOpen(true)}>a discovery call</Button>.</p>
+                </div>
+              </div>
             </section>
             <section>
               <h2 className="font-serif-pro text-3xl font-normal italic">Two ways to pay</h2>

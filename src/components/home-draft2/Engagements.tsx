@@ -17,7 +17,7 @@ const tiers = [
       "One 60-minute session every week",
       "A written write-up after every call",
       "Resources and templates as we go",
-      "Async questions between sessions",
+      "Your own Slack channel with me between sessions",
     ],
     cta: "See how the sessions work",
     accent: "tertiary",
