@@ -29,6 +29,7 @@ export type Database = {
           theme: string | null
           title: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -76,6 +77,7 @@ export type Database = {
           theme: string | null
           title: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -136,6 +138,7 @@ export type Database = {
           title: string
           version: string | null
         }
+        ComputedFields: never
         Insert: {
           build_description?: string | null
           build_name?: string | null
@@ -196,6 +199,7 @@ export type Database = {
           id: string
           stripe_session_id: string | null
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -223,6 +227,7 @@ export type Database = {
           status: string
           template_name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           error_message?: string | null
@@ -255,6 +260,7 @@ export type Database = {
           transactional_email_ttl_minutes: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           auth_email_ttl_minutes?: number
           batch_size?: number
@@ -283,6 +289,7 @@ export type Database = {
           token: string
           used_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -325,6 +332,7 @@ export type Database = {
           topics: string[]
           venue: string | null
         }
+        ComputedFields: never
         Insert: {
           cover_image_url?: string | null
           created_at?: string
@@ -387,6 +395,7 @@ export type Database = {
           genre: string | null
           id: string
         }
+        ComputedFields: never
         Insert: {
           answer: string
           cluster_key?: string | null
@@ -416,6 +425,7 @@ export type Database = {
           want_community: boolean
           want_future_templates: boolean
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -443,6 +453,7 @@ export type Database = {
           name: string | null
           source: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -475,6 +486,7 @@ export type Database = {
           utm_medium: string | null
           utm_source: string | null
         }
+        ComputedFields: never
         Insert: {
           consent_given?: boolean
           created_at?: string
@@ -523,6 +535,7 @@ export type Database = {
           twitter_title: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           canonical_url?: string | null
           created_at?: string | null
@@ -571,6 +584,7 @@ export type Database = {
           id: string
           label: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           code: string
@@ -595,6 +609,7 @@ export type Database = {
           portfolio: string
           user_agent: string | null
         }
+        ComputedFields: never
         Insert: {
           code_id?: string | null
           created_at?: string
@@ -631,6 +646,7 @@ export type Database = {
           synced_at: string
           tags: string[] | null
         }
+        ComputedFields: never
         Insert: {
           cover_image?: string | null
           created_at?: string
@@ -670,6 +686,7 @@ export type Database = {
           tags: string[] | null
           text: string | null
         }
+        ComputedFields: never
         Insert: {
           cover_image?: string | null
           created_at?: string
@@ -725,6 +742,7 @@ export type Database = {
           xero_sync_error: string | null
           xero_synced_at: string | null
         }
+        ComputedFields: never
         Insert: {
           amount_paid?: number | null
           consent_given?: boolean
@@ -783,6 +801,7 @@ export type Database = {
           metadata: Json | null
           reason: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -804,6 +823,7 @@ export type Database = {
           last_synced_at: string
           sync_type: string
         }
+        ComputedFields: never
         Insert: {
           last_synced_at?: string
           sync_type: string
@@ -825,6 +845,7 @@ export type Database = {
           phase_three: string | null
           phase_two: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -858,6 +879,7 @@ export type Database = {
           tenant_name: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           access_token?: string | null
           access_token_expires_at?: string | null
@@ -890,7 +912,10 @@ export type Database = {
         Args: { message_id: number; queue_name: string }
         Returns: boolean
       }
-      email_queue_dispatch: { Args: never; Returns: undefined }
+      email_queue_dispatch: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       enqueue_email: {
         Args: { payload: Json; queue_name: string }
         Returns: number
