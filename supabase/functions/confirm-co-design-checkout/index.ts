@@ -55,7 +55,7 @@ Deno.serve(async (req) => {
     if (justPaid && existing) {
       const buyerEmail = existing.email || session.customer_details?.email || null;
       const buyerName = existing.name || (session.metadata?.name as string | undefined) || undefined;
-      const variant = (existing.variant as string | null) || "co-design-single";
+      const variant = (existing.variant as string | null) || session.metadata?.variant || "";
 
       const jobs: Promise<unknown>[] = [];
 
@@ -108,7 +108,7 @@ Deno.serve(async (req) => {
 
       const results = await Promise.allSettled(jobs);
       results.forEach((r, i) => {
-        if (r.status === "rejected") console.error(`Co-design job ${i} failed`, r.reason);
+        if (r.status === "rejected") console.error(`Co-Creation Sessions job ${i} failed`, r.reason);
       });
     }
 
@@ -118,7 +118,7 @@ Deno.serve(async (req) => {
         amountPaid,
         customerEmail: session.customer_details?.email ?? null,
         name: session.metadata?.name ?? null,
-        variant: existing?.variant ?? null,
+        variant: existing?.variant ?? session.metadata?.variant ?? null,
       }),
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
     );

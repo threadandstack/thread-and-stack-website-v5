@@ -68,7 +68,7 @@ const ServicesPage = () => {
               <span className="text-gradient-warm">are.</span>
             </h1>
             <p className="mx-auto mt-6 max-w-xl text-[15.5px] leading-relaxed text-ink-soft">
-              From a co-design sprint to a bespoke multi-team build. Scope and
+              From weekly co-creation sessions to a bespoke multi-team build. Scope and
               pricing are clear before anything starts. Pick the shape that fits.
             </p>
           </div>

@@ -125,6 +125,31 @@ export const pages: PageContent[] = [
     ],
   },
   {
+    path: "/services/co-creation-sessions",
+    title: "Co-Creation Sessions | Thread & Stack",
+    description: "Weekly one-hour sessions where you build your own Notion and AI system with Brendan Rodgers beside you. Two-month minimum.",
+    h1: "Build the system yourself, with me beside you every week.",
+    schemaType: "Service",
+    breadcrumb: { name: "Services", path: "/services" },
+    body: [
+      "Co-Creation Sessions are for founders and team leads who want to own what they build. We meet for an hour each week, you build between sessions, and the system that comes out of it is yours to run.",
+      { heading: "Who this is for", paragraphs: ["You have a clear goal and you're ready to build. What you need is structure, a thinking partner, and someone who can help you through the harder parts. If you would sooner hand the whole build over, one of the build engagements on the Services page will suit you better."] },
+      { heading: "What you get", bullets: [
+        "One 60-minute session every week, working live in your own workspace",
+        "A written write-up after every call",
+        "Resources and templates as we go",
+        "Async questions between sessions",
+        "A two-month minimum, so there is time to build something that holds",
+      ] },
+      { heading: "The kind of thing we build together", bullets: [
+        "One home for scattered work: A single hub in Notion for the notes, tasks and meetings that currently live in notebooks and browser tabs.",
+        "An agent that takes a job off your plate: For example, moving new starter information from a Notion form into your HR system without anyone typing it twice.",
+        "Skills your AI follows every time: A tasks skill, a meeting-notes skill or a client onboarding skill, written once and reused by every agent you work with.",
+      ] },
+      { heading: "Two ways to pay", paragraphs: ["Monthly", "£1,600 a month", "Two-month minimum.", "Start monthly", "Upfront", "£3,000", "Covers your first two months.", "Pay upfront", "Secure payment via Stripe. I'll be in touch within one working day to book your first session.", "Not ready to commit? Request an intro call"] },
+    ],
+  },
+  {
     path: "/work-with-me",
     title: "Work with me — Thread & Stack",
     description:

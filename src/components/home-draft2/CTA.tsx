@@ -5,9 +5,10 @@ import { DiagnosticDrawer } from "./DiagnosticDrawer";
 
 interface CTAProps {
   theme?: "light" | "dark";
+  showEyebrow?: boolean;
 }
 
-export function CTA({ theme = "light" }: CTAProps = {}) {
+export function CTA({ theme = "light", showEyebrow = true }: CTAProps = {}) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -18,16 +19,16 @@ export function CTA({ theme = "light" }: CTAProps = {}) {
             <div className="grid items-center gap-10 md:grid-cols-[1.1fr_1fr] md:gap-14">
               {/* Copy */}
               <div>
-                <span className="mb-4 block text-[11px] uppercase tracking-[0.22em] text-ink-soft">
+                {showEyebrow && <span className="mb-4 block text-[11px] uppercase tracking-[0.22em] text-ink-soft">
                   Next step
-                </span>
+                </span>}
                 <h2 className="font-serif-pro italic font-normal text-balance text-4xl leading-[1.05] tracking-[-0.02em] md:text-[52px]">
                   Start with a call.<br />
                   <span className="text-gradient-warm">Leave with a plan.</span>
                 </h2>
                 <p className="mt-5 max-w-md text-[15px] leading-relaxed text-ink-soft">
                   Book a free 30-minute intro call. If a paid Stack Diagnostic is
-                  the right next step, we can book it from there — credited in full
+                  the right next step, we can book it from there, credited in full
                   against any build you choose afterwards.
                 </p>
               </div>

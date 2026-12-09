@@ -3,19 +3,16 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 import { z } from "https://esm.sh/zod@3.23.8";
 import { type StripeEnv, createStripeClient } from "../_shared/stripe.ts";
 
-const VARIANT_LOOKUP: Record<"single" | "six", { lookupKey: string; label: string }> = {
-  single: { lookupKey: "co_design_session_single", label: "Co-Design Session — 1 session" },
-  six: { lookupKey: "co_design_session_six", label: "Co-Design Session — 6 sessions" },
-};
+import { CO_CREATION_PLANS } from "../_shared/co-creation-plans.ts";
 
 const BodySchema = z.object({
-  variant: z.enum(["single", "six"]),
+  variant: z.enum(["monthly", "upfront"]),
   name: z.string().trim().min(1).max(120),
   email: z.string().trim().email().max(255),
   roleOrg: z.string().trim().max(255).optional().default(""),
   focus: z.string().trim().max(2000).optional().default(""),
   consent: z.boolean(),
-  source: z.string().trim().max(120).optional().default("co-design"),
+  source: z.string().trim().max(120).optional().default("co-creation-sessions"),
   utmSource: z.string().trim().max(120).optional().default(""),
   utmMedium: z.string().trim().max(120).optional().default(""),
   utmCampaign: z.string().trim().max(120).optional().default(""),
@@ -61,13 +58,22 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
+    const returnUrl = new URL(data.returnUrl);
+    const allowedHosts = new Set(["threadandstack.com", "www.threadandstack.com", "thread-and-stack.lovable.app", "id-preview--167ee777-2331-437f-9777-73c91bb58bab.lovable.app", "localhost"]);
+    if (!allowedHosts.has(returnUrl.hostname) || (returnUrl.protocol !== "https:" && returnUrl.hostname !== "localhost") || returnUrl.pathname !== "/co-design/thank-you") {
+      return new Response(JSON.stringify({ error: "Invalid return URL" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
     const env: StripeEnv = data.environment;
     const stripe = createStripeClient(env);
 
-    const variantConfig = VARIANT_LOOKUP[data.variant];
+    const variantConfig = CO_CREATION_PLANS[data.variant];
     const prices = await stripe.prices.list({ lookup_keys: [variantConfig.lookupKey], limit: 1 });
     if (!prices.data.length) throw new Error(`Price not found for ${variantConfig.lookupKey}`);
-    const stripePrice = prices.data[0];
+    let stripePrice = prices.data[0];
+    if (stripePrice.unit_amount !== variantConfig.price || stripePrice.currency !== "gbp" ||
+        (data.variant === "monthly" ? stripePrice.recurring?.interval !== "month" || stripePrice.recurring?.interval_count !== 1 : stripePrice.type !== "one_time")) {
+      throw new Error("The configured price does not match this plan");
+    }
 
     // Insert pending booking; reuse power_hour_bookings but tag variant + source.
     const { data: booking, error: insertErr } = await supabase
@@ -78,7 +84,7 @@ Deno.serve(async (req) => {
         role_org: data.roleOrg || null,
         focus: data.focus || null,
         source: data.source,
-        variant: `co-design-${data.variant}`,
+        variant: variantConfig.storedVariant,
         utm_source: data.utmSource || null,
         utm_medium: data.utmMedium || null,
         utm_campaign: data.utmCampaign || null,
@@ -92,7 +98,7 @@ Deno.serve(async (req) => {
     const customerMetadata: Record<string, string> = {
       booking_id: booking.id,
       source: data.source,
-      variant: `co-design-${data.variant}`,
+      variant: variantConfig.storedVariant,
     };
     if (data.roleOrg) customerMetadata.role_org = data.roleOrg;
     if (data.utmSource) customerMetadata.utm_source = data.utmSource;
@@ -117,47 +123,69 @@ Deno.serve(async (req) => {
       customerId = created.id;
     }
 
-    const productDescription = variantConfig.label;
+    const productId = typeof stripePrice.product === "string" ? stripePrice.product : stripePrice.product.id;
+    const product = await stripe.products.retrieve(productId);
+    const productDescription = product.name;
+    const isMonthly = data.variant === "monthly";
+
+    // Automatic tax requires an explicit tax behaviour. Preserve the advertised
+    // totals and permanent lookup key when the catalogue price is unspecified.
+    if (stripePrice.tax_behavior === "unspecified") {
+      stripePrice = await stripe.prices.create({
+        product: productId,
+        currency: "gbp",
+        unit_amount: variantConfig.price,
+        tax_behavior: "inclusive",
+        lookup_key: variantConfig.lookupKey,
+        transfer_lookup_key: true,
+        nickname: productDescription,
+        metadata: stripePrice.metadata,
+        ...(isMonthly ? { recurring: { interval: "month" } } : {}),
+      });
+    }
 
     const session = await stripe.checkout.sessions.create({
       line_items: [{ price: stripePrice.id, quantity: 1 }],
-      mode: "payment",
+      mode: isMonthly ? "subscription" : "payment",
       ui_mode: "embedded_page",
       return_url: data.returnUrl,
       customer: customerId,
       customer_update: { name: "auto", address: "auto" },
-      invoice_creation: {
+      automatic_tax: { enabled: true },
+      ...(!isMonthly && { invoice_creation: {
         enabled: true,
         invoice_data: {
           description: productDescription,
           metadata: {
             booking_id: booking.id,
             source: data.source,
-            variant: `co-design-${data.variant}`,
+            variant: variantConfig.storedVariant,
           },
         },
-      },
+      } }),
       allow_promotion_codes: false,
       metadata: {
         booking_id: booking.id,
         source: data.source,
-        variant: `co-design-${data.variant}`,
+        variant: variantConfig.storedVariant,
         name: data.name,
         role_org: data.roleOrg || "",
         utm_source: data.utmSource || "",
         utm_medium: data.utmMedium || "",
         utm_campaign: data.utmCampaign || "",
       },
-      payment_intent_data: {
+      ...(isMonthly ? {
+        subscription_data: { metadata: { ...customerMetadata, minimum_commitment_months: String(variantConfig.minimumMonths) } },
+      } : { payment_intent_data: {
         description: productDescription,
         metadata: {
           booking_id: booking.id,
           source: data.source,
-          variant: `co-design-${data.variant}`,
+          variant: variantConfig.storedVariant,
           name: data.name,
           role_org: data.roleOrg || "",
         },
-      },
+      } }),
     });
 
     await supabase

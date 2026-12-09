@@ -84,6 +84,7 @@ const BecomeUnitedBlueprintPage = lazy(() => import("./pages/BecomeUnitedBluepri
 const UnleashYourTeamDraft2Page = lazy(() => import("./pages/UnleashYourTeamDraft2Page"));
 const IntroCallPage = lazy(() => import("./pages/IntroCallPage"));
 const ServicesPage = lazy(() => import("./pages/ServicesPage"));
+const CoCreationSessionsPage = lazy(() => import("./pages/CoCreationSessionsPage"));
 const BuildsPage = lazy(() => import("./pages/BuildsPage"));
 const BuildDetailPage = lazy(() => import("./pages/BuildDetailPage"));
 
@@ -114,6 +115,7 @@ const App = () => (
             <Route path="/about" element={<AboutPage />} />
             <Route path="/how-i-work" element={<HowIWorkDraft2Page />} />
             <Route path="/services" element={<ServicesPage />} />
+            <Route path="/services/co-creation-sessions" element={<CoCreationSessionsPage />} />
             {/* Depreciated service pages — redirect to the new unified /services */}
             <Route path="/sessions-and-sprints" element={<Navigate to="/services" replace />} />
             <Route path="/narratives-strategy" element={<Navigate to="/services" replace />} />

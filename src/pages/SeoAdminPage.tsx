@@ -64,6 +64,7 @@ const emptyFormData: Omit<PageSeo, 'id' | 'created_at' | 'updated_at'> = {
 
 // All site pages (excluding admin, preview/variant, and private/gated pages)
 const SITE_PAGES = [
+  { path: "/services/co-creation-sessions", label: "Co-Creation Sessions", type: "site" as const },
   { path: "/", label: "Home", type: "site" },
   { path: "/about", label: "About", type: "site" },
   { path: "/how-i-work", label: "How I Work", type: "site" },

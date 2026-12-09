@@ -11,6 +11,7 @@ import {
   Text,
 } from 'npm:@react-email/components@0.0.22'
 import type { TemplateEntry } from './registry.ts'
+import { bookingPlan } from '../co-creation-plans.ts'
 
 interface Props {
   name?: string
@@ -35,7 +36,7 @@ const Row = ({ label, value }: { label: string; value?: string | null }) =>
   ) : null
 
 const variantLabel = (v?: string) =>
-  v === 'co-design-six' ? 'Co-Design series (6 sessions)' : 'Co-Design Session (1 session)'
+  `Co-Creation Sessions, ${bookingPlan(v).label}`
 
 const CoDesignAdminNotification = ({
   name,
@@ -59,7 +60,7 @@ const CoDesignAdminNotification = ({
     <Html lang="en" dir="ltr">
       <Head />
       <Preview>
-        New Co-Design booking — {name || 'unknown'} ({amountStr})
+        New Co-Creation Sessions booking, {name || 'unknown'} ({amountStr})
       </Preview>
       <Body style={main}>
         <Container style={container}>
@@ -105,13 +106,14 @@ const CoDesignAdminNotification = ({
           <Heading as="h2" style={h2}>
             Payment
           </Heading>
-          <Row label="Package" value={vLabel} />
+          <Row label="Plan" value={vLabel} />
+          <Row label="Session duration" value={`${bookingPlan(variant).sessionMinutes ?? "Unknown"} minutes`} />
           <Row label="Amount" value={amountStr} />
           <Row label="Stripe session" value={stripeSessionId} />
           <Row label="Environment" value={environment} />
 
           <Text style={footer}>
-            Reply within 24 hours with calendar options and the prep prompt.
+            Reply within one working day to book their first session.
           </Text>
         </Container>
       </Body>
@@ -122,17 +124,17 @@ const CoDesignAdminNotification = ({
 export const template = {
   component: CoDesignAdminNotification,
   subject: (data: Record<string, any>) =>
-    `New ${variantLabel(data.variant)} booking — ${data.name || 'unknown'}`,
+    `New ${variantLabel(data.variant)} booking, ${data.name || 'unknown'}`,
   to: 'br@brendanrodgers.uk',
-  displayName: 'Co-Design admin notification',
+  displayName: 'Co-Creation Sessions admin notification',
   previewData: {
     name: 'Jane Doe',
     email: 'jane@example.com',
     roleOrg: 'Founder, Acme Studio',
     focus: 'We keep re-writing the same product story with every campaign.',
-    amountPaid: 250000,
-    variant: 'co-design-six',
-    source: 'co-design',
+    amountPaid: 300000,
+    variant: 'co-creation-upfront',
+    source: 'co-creation-sessions',
     environment: 'live',
     stripeSessionId: 'cs_live_abc123',
   },

@@ -5,12 +5,14 @@ import { corsHeaders } from "jsr:@supabase/supabase-js/cors";
 import { z } from "https://esm.sh/zod@3.23.8";
 import { getServiceClient, xeroFetch } from "../_shared/xero.ts";
 
+import { bookingPlan, isCoCreationBooking } from "../_shared/co-creation-plans.ts";
+
 const BodySchema = z.object({ bookingId: z.string().uuid() });
 
 const REVENUE_ACCOUNT = Deno.env.get("XERO_REVENUE_ACCOUNT_CODE") || "200";
 const CLEARING_ACCOUNT = Deno.env.get("XERO_STRIPE_CLEARING_ACCOUNT_CODE") || "";
 
-const DIAGNOSTIC_DESCRIPTION = "AI Diagnostic — 1:1 with Brendan";
+const DIAGNOSTIC_DESCRIPTION = "AI Diagnostic, 1:1 with Brendan";
 const DIAGNOSTIC_UNIT_AMOUNT_GBP = 395.00;
 
 function describeBooking(booking: { variant: string | null; amount_paid: number | null }): {
@@ -18,16 +20,11 @@ function describeBooking(booking: { variant: string | null; amount_paid: number 
   unitAmount: number;
 } {
   const v = booking.variant ?? "";
-  if (v === "co-design-six") {
+  if (isCoCreationBooking(v)) {
+    const plan = bookingPlan(v);
     return {
-      description: "Co-Design Session — 6-session series with Brendan",
-      unitAmount: (booking.amount_paid ?? 250000) / 100,
-    };
-  }
-  if (v === "co-design-single") {
-    return {
-      description: "Co-Design Session — 1 session with Brendan",
-      unitAmount: (booking.amount_paid ?? 39500) / 100,
+      description: `Co-Creation Sessions, ${plan.label}`,
+      unitAmount: (booking.amount_paid ?? plan.price ?? 0) / 100,
     };
   }
   // Default: diagnostic (legacy bookings with null variant)
@@ -133,9 +130,9 @@ Deno.serve(async (req) => {
       });
     }
 
-    const isCoDesign = ((booking.variant as string | null) ?? "").startsWith("co-design");
-    const refLabel = isCoDesign ? "Co-Design" : "Diagnostic";
-    const reference = `${refLabel} — ${booking.source ?? "web"}${booking.coupon_code ? ` (${booking.coupon_code})` : ""}`;
+    const isCoDesign = isCoCreationBooking(booking.variant);
+    const refLabel = isCoDesign ? "Co-Creation Sessions" : "Diagnostic";
+    const reference = `${refLabel}, ${booking.source ?? "web"}${booking.coupon_code ? ` (${booking.coupon_code})` : ""}`;
     const invoicePayload = {
       Invoices: [{
         Type: "ACCREC",

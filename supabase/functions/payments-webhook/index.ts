@@ -1,6 +1,8 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { type StripeEnv, createStripeClient, verifyWebhook } from "../_shared/stripe.ts";
 
+import { isCoCreationBooking } from "../_shared/co-creation-plans.ts";
+
 let _supabase: ReturnType<typeof createClient> | null = null;
 function getSupabase() {
   if (!_supabase) {
@@ -67,7 +69,7 @@ async function handleCheckoutCompleted(session: any, env: StripeEnv) {
     const jobs: Promise<unknown>[] = [];
 
     const variant = ((existing as any).variant as string | null) ?? null;
-    const isCoDesign = variant?.startsWith("co-design") ?? false;
+    const isCoDesign = isCoCreationBooking(variant);
     const buyerTemplate = isCoDesign ? "co-design-buyer-confirmation" : "power-hour-buyer-confirmation";
     const adminTemplate = isCoDesign ? "co-design-admin-notification" : "power-hour-admin-notification";
     const buyerKey = isCoDesign ? `cd-buyer-${sessionId}` : `ph-buyer-${sessionId}`;

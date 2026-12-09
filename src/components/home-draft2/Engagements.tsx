@@ -1,24 +1,25 @@
 import { useState, useEffect, useRef } from "react";
 import { Check, ArrowRight, Sparkles, ChevronLeft, ChevronRight } from "lucide-react";
 import { SectionHeader } from "./SectionHeader";
-import { CoDesignDrawer } from "./CoDesignDrawer";
+import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
 
 
 const tiers = [
   {
     n: "01",
-    name: "Co-Design Sprint",
-    price: "£2,500",
-    sub: "Six weekly sessions · async access throughout",
+    name: "Co-Creation Sessions",
+    price: "£1,600 / month",
+    sub: "Weekly sessions · two-month minimum",
     blurb:
       "For founders and functional owners building their own Notion OS. You have a clear goal and are ready to build. What you need is structure, a thinking partner, and someone who can help you navigate the harder parts. We meet weekly, you build between sessions, and the system that emerges is genuinely yours.",
     features: [
-      "Six weekly 90-minute sessions",
+      "One 60-minute session every week",
       "A written write-up after every call",
       "Resources and templates as we go",
-      "Async access throughout the sprint",
+      "Async questions between sessions",
     ],
-    cta: "Start a sprint",
+    cta: "See how the sessions work",
     accent: "tertiary",
     featured: false,
   },
@@ -90,15 +91,7 @@ const tiers = [
 
 export function Engagements() {
   const [selected, setSelected] = useState(1);
-  const [coDesignOpen, setCoDesignOpen] = useState(false);
-  const [coDesignVariant, setCoDesignVariant] = useState<"single" | "six">("six");
   const stageRef = useRef<HTMLDivElement>(null);
-
-  const openCoDesign = (variant: "single" | "six") => {
-    setCoDesignVariant(variant);
-    setCoDesignOpen(true);
-  };
-
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -166,10 +159,17 @@ export function Engagements() {
               const opacity = abs > 1 ? 0 : isActive ? 1 : 0.45;
               const isFeatured = t.featured;
               return (
-                <button
-                  type="button"
+                <div
+                  role={isActive ? "group" : "button"}
+                  tabIndex={isActive || abs > 1 ? -1 : 0}
                   key={t.n}
                   onClick={() => { if (!isActive) setSelected(index); }}
+                  onKeyDown={(e) => {
+                    if (!isActive && (e.key === "Enter" || e.key === " ")) {
+                      e.preventDefault();
+                      setSelected(index);
+                    }
+                  }}
                   aria-label={`Show ${t.name}`}
                   style={{
                     transform: `translate(-50%, -50%) translateX(${translateX}px) translateZ(${translateZ}px) rotateY(${-angle}deg) scale(${scale})`,
@@ -233,26 +233,9 @@ export function Engagements() {
 
                   {isActive ? (
                     t.n === "01" ? (
-                      <div className="mt-auto flex flex-col gap-2" onClick={(e) => e.stopPropagation()}>
-                        <button
-                          type="button"
-                          onClick={() => openCoDesign("six")}
-                          className="group inline-flex h-11 items-center justify-center rounded-md px-5 text-[13.5px] font-medium text-accent-foreground transition-transform hover:-translate-y-px"
-                          style={{ backgroundImage: "linear-gradient(95deg, var(--gradient-3color))" }}
-                        >
-                          Start a six-session sprint · £2,500
-                          <span className="inline-flex w-0 items-center justify-center overflow-hidden opacity-0 scale-75 transition-all duration-300 group-hover:w-4 group-hover:opacity-100 group-hover:scale-100 group-hover:ml-1.5">
-                            <ArrowRight className="h-4 w-4 shrink-0" />
-                          </span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => openCoDesign("single")}
-                          className="inline-flex h-10 items-center justify-center rounded-md border border-hairline px-5 text-[12.5px] font-medium text-foreground/80 hover:bg-paper"
-                        >
-                          Or book a single session · £395
-                        </button>
-                      </div>
+                      <Button asChild className="mt-auto h-auto min-h-11 whitespace-normal text-center text-[13.5px]" onClick={(e) => e.stopPropagation()}>
+                        <Link to="/services/co-creation-sessions">See how the sessions work</Link>
+                      </Button>
                     ) : (
                       <a
                         href="#contact"
@@ -273,7 +256,7 @@ export function Engagements() {
                       Tap to focus
                     </span>
                   )}
-                </button>
+                </div>
 
               );
             })}
@@ -298,12 +281,6 @@ export function Engagements() {
         </div>
 
       </div>
-      <CoDesignDrawer
-        open={coDesignOpen}
-        onOpenChange={setCoDesignOpen}
-        initialVariant={coDesignVariant}
-        theme="light"
-      />
 
     </section>
   );

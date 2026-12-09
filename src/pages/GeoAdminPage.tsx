@@ -105,6 +105,7 @@ type PageGeoData = {
 
 // Site pages to track
 const SITE_PAGES = [
+  { path: "/services/co-creation-sessions", label: "Co-Creation Sessions", type: "site" as const },
   { path: "/", label: "Home", type: "site" as const },
   { path: "/about", label: "About", type: "site" as const },
   { path: "/how-i-work", label: "How I Work", type: "site" as const },

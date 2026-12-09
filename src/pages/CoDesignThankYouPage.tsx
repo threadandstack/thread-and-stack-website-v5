@@ -7,6 +7,7 @@ import Logo from "@/assets/logos/Black_TS_Stacked.svg";
 import { CheckCircle2, Loader2, Mail, CalendarCheck, FileText } from "lucide-react";
 import { PillButton } from "@/components/ui/pill-button";
 import { CalEmbed } from "@/components/booking/CalEmbed";
+import { bookingPlan } from "../../supabase/functions/_shared/co-creation-plans";
 import { Tilt3D } from "@/components/Tilt3D";
 
 export default function CoDesignThankYouPage() {
@@ -55,7 +56,8 @@ export default function CoDesignThankYouPage() {
   }, [sessionId]);
 
   const isSix = variant === "co-design-six";
-  const packLabel = isSix ? "six-session Co-Design series" : "Co-Design Session";
+  const plan = bookingPlan(variant);
+  const packLabel = `Co-Creation Sessions, ${plan.label}`;
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -71,7 +73,7 @@ export default function CoDesignThankYouPage() {
         {state === "paid" && (
           <div className="space-y-7">
             <div
-              className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-sans uppercase tracking-widest text-white"
+              className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-sans uppercase tracking-widest text-accent-foreground"
               style={{ backgroundImage: "linear-gradient(95deg, var(--gradient-3color))" }}
             >
               <CheckCircle2 className="w-3.5 h-3.5" /> Payment received
@@ -80,16 +82,15 @@ export default function CoDesignThankYouPage() {
             <div className="space-y-4">
               <h1 className="font-serif-pro text-3xl sm:text-4xl md:text-5xl font-medium italic leading-tight">
                 {name ? `Thank you, ${name.split(" ")[0]}.` : "Thank you."}{" "}
-                <span className="text-gradient-warm">Your session is locked in.</span>
+                <span className="text-gradient-warm">Co-Creation Sessions.</span>
               </h1>
               <p className="font-sans text-[15px] sm:text-base text-muted-foreground leading-relaxed max-w-2xl">
                 Your {packLabel} is paid
-                {amount !== null ? ` — £${(amount / 100).toLocaleString()} confirmed` : ""}.
-                {isSix
-                  ? " Pick your first 90-minute slot below and I'll email a suggested cadence for the rest."
-                  : " Pick a 90-minute slot below and you'll get a calendar invite straight away."}{" "}
-                A receipt and short prep prompt are on their way from{" "}
-                <span className="text-foreground font-medium">br@brendanrodgers.uk</span>.
+                {amount !== null ? `, £${(amount / 100).toLocaleString()} confirmed` : ""}.
+                {plan.legacy
+                  ? (isSix ? " Pick your first 90-minute slot below." : " Pick a 90-minute slot below.")
+                  : " I'll be in touch within one working day to book your first session."}
+
               </p>
             </div>
 
@@ -98,35 +99,36 @@ export default function CoDesignThankYouPage() {
                 <div className="rounded-2xl bg-card p-5 shadow-[0_8px_30px_rgba(0,0,0,0.06)] h-full">
                   <CalendarCheck className="w-5 h-5 text-clay mb-3" />
                   <h3 className="font-serif-pro italic font-normal text-lg mb-1">
-                    {isSix ? "Six-session series" : "90 minutes live"}
+                    {plan.legacy ? (isSix ? "Six-session series" : "90 minutes live") : plan.label}
                   </h3>
                   <p className="text-sm text-muted-foreground leading-relaxed">
-                    {isSix
-                      ? "A run of working sessions to design, build, and bed in a system that sticks."
-                      : "One focused working session. We'll map your stack, name the fragmentation, and leave with a clear next step."}
+                    {plan.legacy
+                      ? (isSix ? "Six weekly 90-minute sessions." : "One 90-minute session.")
+                      : (variant === "co-creation-monthly" ? "£1,600 a month. Two-month minimum." : "£3,000 for your first two months.")}
+
                   </p>
                 </div>
               </Tilt3D>
               <Tilt3D className="h-full">
                 <div className="rounded-2xl bg-card p-5 shadow-[0_8px_30px_rgba(0,0,0,0.06)] h-full">
                   <FileText className="w-5 h-5 text-clay mb-3" />
-                  <h3 className="font-serif-pro italic font-normal text-lg mb-1">Written blueprint</h3>
+                  <h3 className="font-serif-pro italic font-normal text-lg mb-1">A written write-up after every call</h3>
                   <p className="text-sm text-muted-foreground leading-relaxed">
-                    After each session you'll receive a short, actionable summary of decisions, next steps, and ownership.
+                    A written write-up after every call.
                   </p>
                 </div>
               </Tilt3D>
             </div>
 
-            <CalEmbed
+            {plan.legacy && <CalEmbed
               calLink="thread-and-stack/stack-diagnostic-session"
               namespace="stack-diagnostic-session"
-              title={isSix ? "Book your first Co-Design session" : "Book your Co-Design session"}
+              title="Book your Co-Creation Sessions booking"
               meta="90 minutes • paid in full"
               name={name}
               email={email}
               theme="light"
-            />
+            />}
 
             <div className="flex flex-col sm:flex-row gap-3">
               <PillButton variant="outline" icon={Mail} asChild>

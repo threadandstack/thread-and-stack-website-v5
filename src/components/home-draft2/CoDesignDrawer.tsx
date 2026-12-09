@@ -20,37 +20,26 @@ import {
   Users,
 } from "lucide-react";
 import type { Stripe } from "@stripe/stripe-js";
+import { CO_CREATION_PLANS, type CoCreationVariant } from "../../../supabase/functions/_shared/co-creation-plans";
+import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
 
 interface CoDesignDrawerProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   theme: "dark" | "light";
   source?: string;
-  initialVariant?: "single" | "six";
+  initialVariant?: CoCreationVariant;
 }
 
-type Variant = "single" | "six";
-
-const VARIANTS: Record<Variant, { label: string; price: number; blurb: string }> = {
-  single: {
-    label: "Single session",
-    price: 39500,
-    blurb: "One 90-minute co-design session to shape a workflow, product, or narrative together.",
-  },
-  six: {
-    label: "Six-session sprint",
-    price: 250000,
-    blurb:
-      "Six weekly 90-minute sessions, a written write-up after every call, and async access throughout the sprint.",
-  },
-};
+type Variant = CoCreationVariant;
+const VARIANTS = CO_CREATION_PLANS;
 
 export function CoDesignDrawer({
   open,
   onOpenChange,
   theme,
-  source = "co-design",
-  initialVariant = "single",
+  source = "co-creation-sessions",
+  initialVariant = "monthly",
 }: CoDesignDrawerProps) {
   const { toast } = useToast();
   const [variant, setVariant] = useState<Variant>(initialVariant);
@@ -156,38 +145,24 @@ export function CoDesignDrawer({
         data-theme={theme}
         className="notion-canvas w-full sm:max-w-xl overflow-y-auto p-0 bg-background border-l border-hairline text-foreground"
       >
+        <PaymentTestModeBanner />
         {!clientSecret ? (
           <div className="relative">
             <div className="relative overflow-hidden border-b border-hairline bg-paper px-6 pb-6 pt-8 sm:px-8">
-              <span
-                aria-hidden
-                className="pointer-events-none absolute -left-24 -top-24 h-56 w-56 rounded-full opacity-30 blur-3xl"
-                style={{ background: "radial-gradient(closest-side, hsl(var(--indigo)), transparent)" }}
-              />
-              <span
-                aria-hidden
-                className="pointer-events-none absolute -right-20 top-10 h-48 w-48 rounded-full opacity-25 blur-3xl"
-                style={{ background: "radial-gradient(closest-side, hsl(var(--orange)), transparent)" }}
-              />
               <SheetHeader className="relative space-y-3 text-left">
                 <div className="inline-flex w-fit items-center gap-1.5 rounded-full border border-hairline bg-background/70 px-2.5 py-1 text-[10.5px] font-medium uppercase tracking-wider text-ink-soft backdrop-blur">
                   <Sparkles className="h-3 w-3 text-indigo" strokeWidth={2} />
-                  Co-Design Session
+                  Co-Creation Sessions
                 </div>
                 <SheetTitle className="font-sans not-italic text-3xl font-semibold leading-[1.05] tracking-[-0.02em] sm:text-[34px]">
-                  Build it{" "}
-                  <span className="font-serif-pro italic font-normal text-gradient-warm">
-                    together, in the room.
-                  </span>
+                  Co-Creation Sessions
                 </SheetTitle>
                 <SheetDescription className="text-[14.5px] leading-relaxed text-ink-soft">
-                  Ninety minutes of shared thinking on a workflow, product, or narrative you're
-                  building. Pick a single session to unlock one thing, or a six-week sprint of
-                  weekly sessions, write-ups and async access to build something end-to-end.
+                  An hour each week of shared work on the system you're building, with a write-up after every call. Choose how you'd like to pay.
                 </SheetDescription>
                 <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1.5 text-[12px] text-ink-soft">
                   <li className="inline-flex items-center gap-1.5">
-                    <Clock className="h-3.5 w-3.5 text-indigo" strokeWidth={2} /> 90 min per session
+                    <Clock className="h-3.5 w-3.5 text-indigo" strokeWidth={2} /> 60 min per session
                   </li>
                   <li className="inline-flex items-center gap-1.5">
                     <Users className="h-3.5 w-3.5 text-orange" strokeWidth={2} /> Co-created output
@@ -203,11 +178,13 @@ export function CoDesignDrawer({
                   const v = VARIANTS[key];
                   const selected = variant === key;
                   return (
-                    <button
+                    <Button
+                      variant="outline"
+                      aria-pressed={selected}
                       key={key}
                       type="button"
                       onClick={() => setVariant(key)}
-                      className={`rounded-xl border p-4 text-left transition-all ${
+                      className={`block h-auto whitespace-normal rounded-xl border p-4 text-left transition-all ${
                         selected
                           ? "border-indigo bg-indigo/5 shadow-sm"
                           : "border-hairline bg-card hover:border-indigo/40"
@@ -218,10 +195,10 @@ export function CoDesignDrawer({
                         {selected && <CheckCircle2 className="h-4 w-4 text-indigo" />}
                       </div>
                       <div className="mt-1 font-sans text-[20px] font-semibold tracking-tight">
-                        £{(v.price / 100).toLocaleString()}
+                        £{(v.price / 100).toLocaleString()}{key === "monthly" ? " a month" : ""}
                       </div>
                       <p className="mt-1.5 text-[12px] leading-relaxed text-ink-soft">{v.blurb}</p>
-                    </button>
+                    </Button>
                   );
                 })}
               </div>
@@ -230,7 +207,7 @@ export function CoDesignDrawer({
                 <div className="flex items-baseline justify-between">
                   <span className="text-[13px] text-muted-foreground">{VARIANTS[variant].label}</span>
                   <span className="font-sans text-[22px] font-semibold tracking-tight">
-                    £{(currentPrice / 100).toLocaleString()}
+                    £{(currentPrice / 100).toLocaleString()}{variant === "monthly" ? " a month" : ""}
                   </span>
                 </div>
               </div>
@@ -282,12 +259,12 @@ export function CoDesignDrawer({
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="cd-focus">What you'd like to co-design</Label>
+                  <Label htmlFor="cd-focus">What you'd like to build</Label>
                   <Textarea
                     id="cd-focus"
                     rows={4}
                     maxLength={2000}
-                    placeholder="A workflow, a product moment, a narrative. Rough is fine."
+                    placeholder=""
                     value={form.focus}
                     onChange={(e) => setForm({ ...form, focus: e.target.value })}
                   />
@@ -304,7 +281,7 @@ export function CoDesignDrawer({
                     className="text-xs font-normal leading-relaxed text-muted-foreground sm:text-sm"
                   >
                     I'm happy for Brendan to contact me about my booking. See the{" "}
-                    <a href="/privacy" target="_blank" className="underline">
+                    <a href="/privacy" target="_blank" rel="noopener noreferrer" className="underline">
                       privacy policy
                     </a>
                     .
@@ -313,7 +290,7 @@ export function CoDesignDrawer({
 
                 <Button
                   type="submit"
-                  disabled={submitting}
+                  disabled={submitting || !form.consent}
                   className="group h-12 w-full text-accent-foreground transition-transform hover:-translate-y-px"
                   style={{ backgroundImage: "linear-gradient(95deg, var(--gradient-3color))" }}
                 >
