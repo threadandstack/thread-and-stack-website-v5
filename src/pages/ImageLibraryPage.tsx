@@ -11,158 +11,69 @@ import {
   DialogContent,
 } from "@/components/ui/dialog";
 
-// Define image categories with their sources
-const IMAGE_CATEGORIES = {
-  og: {
-    label: "OG Images",
-    description: "Social sharing images",
-    basePath: "/images/og",
-    images: [
-      { name: "cognitive-overload.png", path: "/images/og/cognitive-overload.png" },
-      { name: "marketing-chaos.png", path: "/images/og/marketing-chaos.png" },
-      { name: "stacked-behaviours-welcome.png", path: "/images/og/stacked-behaviours-welcome.png" },
-      { name: "woman-took-control.png", path: "/images/og/woman-took-control.png" },
-    ],
-  },
-  logos: {
-    label: "Logos",
-    description: "Brand logos in various formats",
-    basePath: "/src/assets/logos",
-    images: [
-      { name: "Black_TS_SocialSq.svg", path: "/src/assets/logos/Black_TS_SocialSq.svg", importPath: "@/assets/logos/Black_TS_SocialSq.svg" },
-      { name: "Black_TS_Stacked.svg", path: "/src/assets/logos/Black_TS_Stacked.svg", importPath: "@/assets/logos/Black_TS_Stacked.svg" },
-      { name: "Black_TS_Wordmark.svg", path: "/src/assets/logos/Black_TS_Wordmark.svg", importPath: "@/assets/logos/Black_TS_Wordmark.svg" },
-      { name: "Grey_TS_SocialSq.svg", path: "/src/assets/logos/Grey_TS_SocialSq.svg", importPath: "@/assets/logos/Grey_TS_SocialSq.svg" },
-      { name: "Grey_TS_Stacked.svg", path: "/src/assets/logos/Grey_TS_Stacked.svg", importPath: "@/assets/logos/Grey_TS_Stacked.svg" },
-      { name: "Grey_TS_Wordmark.svg", path: "/src/assets/logos/Grey_TS_Wordmark.svg", importPath: "@/assets/logos/Grey_TS_Wordmark.svg" },
-      { name: "Indigo_TS_SocialSq.svg", path: "/src/assets/logos/Indigo_TS_SocialSq.svg", importPath: "@/assets/logos/Indigo_TS_SocialSq.svg" },
-      { name: "Indigo_TS_Stacked.svg", path: "/src/assets/logos/Indigo_TS_Stacked.svg", importPath: "@/assets/logos/Indigo_TS_Stacked.svg" },
-      { name: "Indigo_TS_Wordmark.svg", path: "/src/assets/logos/Indigo_TS_Wordmark.svg", importPath: "@/assets/logos/Indigo_TS_Wordmark.svg" },
-      { name: "White_TS_SocialSq.svg", path: "/src/assets/logos/White_TS_SocialSq.svg", importPath: "@/assets/logos/White_TS_SocialSq.svg" },
-      { name: "White_TS_Stacked.svg", path: "/src/assets/logos/White_TS_Stacked.svg", importPath: "@/assets/logos/White_TS_Stacked.svg" },
-      { name: "White_TS_Wordmark.svg", path: "/src/assets/logos/White_TS_Wordmark.svg", importPath: "@/assets/logos/White_TS_Wordmark.svg" },
-    ],
-  },
-  portraits: {
-    label: "Portraits",
-    description: "Professional portrait photos",
-    basePath: "/src/assets/photos/portraits",
-    images: [
-      { name: "brendan-4.jpg", path: "/src/assets/photos/portraits/brendan-4.jpg", importPath: "@/assets/photos/portraits/brendan-4.jpg" },
-      { name: "brendan-5.jpg", path: "/src/assets/photos/portraits/brendan-5.jpg", importPath: "@/assets/photos/portraits/brendan-5.jpg" },
-      { name: "brendan-6.jpg", path: "/src/assets/photos/portraits/brendan-6.jpg", importPath: "@/assets/photos/portraits/brendan-6.jpg" },
-      { name: "brendan-7.jpg", path: "/src/assets/photos/portraits/brendan-7.jpg", importPath: "@/assets/photos/portraits/brendan-7.jpg" },
-      { name: "brendan-8.jpg", path: "/src/assets/photos/portraits/brendan-8.jpg", importPath: "@/assets/photos/portraits/brendan-8.jpg" },
-      { name: "brendan-9.jpg", path: "/src/assets/photos/portraits/brendan-9.jpg", importPath: "@/assets/photos/portraits/brendan-9.jpg" },
-      { name: "brendan-10.jpg", path: "/src/assets/photos/portraits/brendan-10.jpg", importPath: "@/assets/photos/portraits/brendan-10.jpg" },
-      { name: "brendan-11.jpg", path: "/src/assets/photos/portraits/brendan-11.jpg", importPath: "@/assets/photos/portraits/brendan-11.jpg" },
-      { name: "brendan-12.jpg", path: "/src/assets/photos/portraits/brendan-12.jpg", importPath: "@/assets/photos/portraits/brendan-12.jpg" },
-      { name: "brendan-13.jpg", path: "/src/assets/photos/portraits/brendan-13.jpg", importPath: "@/assets/photos/portraits/brendan-13.jpg" },
-      { name: "brendan-14.jpg", path: "/src/assets/photos/portraits/brendan-14.jpg", importPath: "@/assets/photos/portraits/brendan-14.jpg" },
-      { name: "brendan-15.jpg", path: "/src/assets/photos/portraits/brendan-15.jpg", importPath: "@/assets/photos/portraits/brendan-15.jpg" },
-      { name: "brendan-16.jpg", path: "/src/assets/photos/portraits/brendan-16.jpg", importPath: "@/assets/photos/portraits/brendan-16.jpg" },
-      { name: "brendan-17.jpg", path: "/src/assets/photos/portraits/brendan-17.jpg", importPath: "@/assets/photos/portraits/brendan-17.jpg" },
-    ],
-  },
-  shoreditch: {
-    label: "Shoreditch",
-    description: "Street photography in Shoreditch",
-    basePath: "/src/assets/photos/shoreditch",
-    images: [
-      { name: "brendan-26.jpg", path: "/src/assets/photos/shoreditch/brendan-26.jpg", importPath: "@/assets/photos/shoreditch/brendan-26.jpg" },
-      { name: "brendan-27.jpg", path: "/src/assets/photos/shoreditch/brendan-27.jpg", importPath: "@/assets/photos/shoreditch/brendan-27.jpg" },
-      { name: "brendan-28.jpg", path: "/src/assets/photos/shoreditch/brendan-28.jpg", importPath: "@/assets/photos/shoreditch/brendan-28.jpg" },
-      { name: "brendan-29.jpg", path: "/src/assets/photos/shoreditch/brendan-29.jpg", importPath: "@/assets/photos/shoreditch/brendan-29.jpg" },
-      { name: "brendan-30.jpg", path: "/src/assets/photos/shoreditch/brendan-30.jpg", importPath: "@/assets/photos/shoreditch/brendan-30.jpg" },
-      { name: "brendan-31.jpg", path: "/src/assets/photos/shoreditch/brendan-31.jpg", importPath: "@/assets/photos/shoreditch/brendan-31.jpg" },
-      { name: "brendan-33.jpg", path: "/src/assets/photos/shoreditch/brendan-33.jpg", importPath: "@/assets/photos/shoreditch/brendan-33.jpg" },
-      { name: "brendan-34.jpg", path: "/src/assets/photos/shoreditch/brendan-34.jpg", importPath: "@/assets/photos/shoreditch/brendan-34.jpg" },
-      { name: "brendan-35.jpg", path: "/src/assets/photos/shoreditch/brendan-35.jpg", importPath: "@/assets/photos/shoreditch/brendan-35.jpg" },
-      { name: "brendan-36.jpg", path: "/src/assets/photos/shoreditch/brendan-36.jpg", importPath: "@/assets/photos/shoreditch/brendan-36.jpg" },
-      { name: "brendan-37.jpg", path: "/src/assets/photos/shoreditch/brendan-37.jpg", importPath: "@/assets/photos/shoreditch/brendan-37.jpg" },
-    ],
-  },
-  workshop: {
-    label: "Workshop",
-    description: "Workshop and collaboration photos",
-    basePath: "/src/assets/photos/workshop",
-    images: [
-      { name: "brendan-1.jpg", path: "/src/assets/photos/workshop/brendan-1.jpg", importPath: "@/assets/photos/workshop/brendan-1.jpg" },
-      { name: "brendan-2.jpg", path: "/src/assets/photos/workshop/brendan-2.jpg", importPath: "@/assets/photos/workshop/brendan-2.jpg" },
-      { name: "brendan-3.jpg", path: "/src/assets/photos/workshop/brendan-3.jpg", importPath: "@/assets/photos/workshop/brendan-3.jpg" },
-      { name: "brendan-18.jpg", path: "/src/assets/photos/workshop/brendan-18.jpg", importPath: "@/assets/photos/workshop/brendan-18.jpg" },
-      { name: "brendan-19.jpg", path: "/src/assets/photos/workshop/brendan-19.jpg", importPath: "@/assets/photos/workshop/brendan-19.jpg" },
-      { name: "brendan-20.jpg", path: "/src/assets/photos/workshop/brendan-20.jpg", importPath: "@/assets/photos/workshop/brendan-20.jpg" },
-      { name: "brendan-21.jpg", path: "/src/assets/photos/workshop/brendan-21.jpg", importPath: "@/assets/photos/workshop/brendan-21.jpg" },
-      { name: "brendan-22.jpg", path: "/src/assets/photos/workshop/brendan-22.jpg", importPath: "@/assets/photos/workshop/brendan-22.jpg" },
-      { name: "brendan-23.jpg", path: "/src/assets/photos/workshop/brendan-23.jpg", importPath: "@/assets/photos/workshop/brendan-23.jpg" },
-      { name: "brendan-24.jpg", path: "/src/assets/photos/workshop/brendan-24.jpg", importPath: "@/assets/photos/workshop/brendan-24.jpg" },
-      { name: "brendan-25.jpg", path: "/src/assets/photos/workshop/brendan-25.jpg", importPath: "@/assets/photos/workshop/brendan-25.jpg" },
-    ],
-  },
-  projects: {
-    label: "Projects",
-    description: "Case study and project images",
-    basePath: "/src/assets",
-    images: [
-      { name: "ebay-project.png", path: "/src/assets/ebay-project.png", importPath: "@/assets/ebay-project.png" },
-      { name: "funraisin-project.jpg", path: "/src/assets/funraisin-project.jpg", importPath: "@/assets/funraisin-project.jpg" },
-      { name: "imma-project.png", path: "/src/assets/imma-project.png", importPath: "@/assets/imma-project.png" },
-      { name: "imma-1.png", path: "/src/assets/imma-1.png", importPath: "@/assets/imma-1.png" },
-      { name: "imma-2.png", path: "/src/assets/imma-2.png", importPath: "@/assets/imma-2.png" },
-      { name: "imma-3.png", path: "/src/assets/imma-3.png", importPath: "@/assets/imma-3.png" },
-      { name: "ubiq-project.png", path: "/src/assets/ubiq-project.png", importPath: "@/assets/ubiq-project.png" },
-      { name: "ubiq-1.png", path: "/src/assets/ubiq-1.png", importPath: "@/assets/ubiq-1.png" },
-      { name: "ubiq-2.png", path: "/src/assets/ubiq-2.png", importPath: "@/assets/ubiq-2.png" },
-      { name: "ubiq-3.png", path: "/src/assets/ubiq-3.png", importPath: "@/assets/ubiq-3.png" },
-      { name: "ubiq-5.png", path: "/src/assets/ubiq-5.png", importPath: "@/assets/ubiq-5.png" },
-      { name: "ntuk-digital.png", path: "/src/assets/ntuk-digital.png", importPath: "@/assets/ntuk-digital.png" },
-      { name: "ntuk-digital-2.png", path: "/src/assets/ntuk-digital-2.png", importPath: "@/assets/ntuk-digital-2.png" },
-      { name: "ntuk-digital-3.png", path: "/src/assets/ntuk-digital-3.png", importPath: "@/assets/ntuk-digital-3.png" },
-      { name: "ntuk-kieran.png", path: "/src/assets/ntuk-kieran.png", importPath: "@/assets/ntuk-kieran.png" },
-      { name: "ntuk-logo.png", path: "/src/assets/ntuk-logo.png", importPath: "@/assets/ntuk-logo.png" },
-      { name: "ntuk-logo-new.png", path: "/src/assets/ntuk-logo-new.png", importPath: "@/assets/ntuk-logo-new.png" },
-      { name: "ntuk-olivia.png", path: "/src/assets/ntuk-olivia.png", importPath: "@/assets/ntuk-olivia.png" },
-      { name: "ntuk-quote.png", path: "/src/assets/ntuk-quote.png", importPath: "@/assets/ntuk-quote.png" },
-      { name: "ntuk-quote-new.png", path: "/src/assets/ntuk-quote-new.png", importPath: "@/assets/ntuk-quote-new.png" },
-      { name: "ntuk-running.png", path: "/src/assets/ntuk-running.png", importPath: "@/assets/ntuk-running.png" },
-      { name: "ntuk-running-new.png", path: "/src/assets/ntuk-running-new.png", importPath: "@/assets/ntuk-running-new.png" },
-    ],
-  },
-  brendan: {
-    label: "Brendan (Legacy)",
-    description: "Legacy Brendan photos",
-    basePath: "/src/assets",
-    images: [
-      { name: "brendan-avatar.png", path: "/src/assets/brendan-avatar.png", importPath: "@/assets/brendan-avatar.png" },
-      { name: "brendan-brick.jpeg", path: "/src/assets/brendan-brick.jpeg", importPath: "@/assets/brendan-brick.jpeg" },
-      { name: "brendan-cafe.jpeg", path: "/src/assets/brendan-cafe.jpeg", importPath: "@/assets/brendan-cafe.jpeg" },
-      { name: "brendan-collaboration.jpeg", path: "/src/assets/brendan-collaboration.jpeg", importPath: "@/assets/brendan-collaboration.jpeg" },
-      { name: "brendan-desk-celebration.jpg", path: "/src/assets/brendan-desk-celebration.jpg", importPath: "@/assets/brendan-desk-celebration.jpg" },
-      { name: "brendan-graffiti-portrait.jpg", path: "/src/assets/brendan-graffiti-portrait.jpg", importPath: "@/assets/brendan-graffiti-portrait.jpg" },
-      { name: "brendan-graffiti-walk.jpg", path: "/src/assets/brendan-graffiti-walk.jpg", importPath: "@/assets/brendan-graffiti-walk.jpg" },
-      { name: "brendan-mural.jpeg", path: "/src/assets/brendan-mural.jpeg", importPath: "@/assets/brendan-mural.jpeg" },
-      { name: "brendan-portrait.jpeg", path: "/src/assets/brendan-portrait.jpeg", importPath: "@/assets/brendan-portrait.jpeg" },
-      { name: "brendan-postits-close.jpeg", path: "/src/assets/brendan-postits-close.jpeg", importPath: "@/assets/brendan-postits-close.jpeg" },
-      { name: "brendan-postits.jpeg", path: "/src/assets/brendan-postits.jpeg", importPath: "@/assets/brendan-postits.jpeg" },
-      { name: "brendan-street.jpeg", path: "/src/assets/brendan-street.jpeg", importPath: "@/assets/brendan-street.jpeg" },
-      { name: "brendan-workshop.jpeg", path: "/src/assets/brendan-workshop.jpeg", importPath: "@/assets/brendan-workshop.jpeg" },
-    ],
-  },
+// Every image in the project is discovered automatically, so new files appear here without editing a list.
+const assetModules = import.meta.glob<string>('/src/assets/**/*.{jpg,jpeg,png,svg,gif,webp,avif}', { eager: true, import: 'default', query: '?url' });
+const publicModules = import.meta.glob<string>('/public/**/*.{jpg,jpeg,png,svg,gif,webp,avif,ico}', { eager: true, import: 'default', query: '?url' });
+const pointerModules = import.meta.glob<{ url: string; original_filename?: string; content_type?: string }>('/src/assets/**/*.asset.json', { eager: true, import: 'default' });
+
+const CATEGORY_LABELS: Record<string, string> = {
+  "public": "Public / OG",
+  "assets": "General",
+  "logos": "Logos",
+  "photos/portraits": "Portraits",
+  "photos/shoreditch": "Shoreditch",
+  "photos/workshop": "Workshop",
+  "photos": "Photos",
+  "notion-mock": "Notion Mocks",
+  "build-icons": "Build Icons",
+  "tool-logos": "Tool Logos",
+  "proposal": "Proposal",
+  "proposal/icons": "Proposal Icons",
 };
 
-type CategoryKey = keyof typeof IMAGE_CATEGORIES;
+type CategoryKey = string;
 
 interface ImageItem {
   name: string;
   path: string;
+  src: string;
   importPath?: string;
   category: CategoryKey;
   categoryLabel: string;
+  cdn?: boolean;
 }
 
-// Eagerly import all assets so Vite resolves their URLs
-const assetModules = import.meta.glob<string>('/src/assets/**/*.{jpg,jpeg,png,svg,gif}', { eager: true, import: 'default' });
+const labelFor = (key: string) =>
+  CATEGORY_LABELS[key] ?? key.split("/").map((p) => p.replace(/-/g, " ").replace(/^\w/, (c) => c.toUpperCase())).join(" / ");
+
+const buildImages = (): ImageItem[] => {
+  const items: ImageItem[] = [];
+  const add = (path: string, src: string, folderKey: string, extra: Partial<ImageItem> = {}) => {
+    items.push({ name: path.split("/").pop()!.replace(/\.asset\.json$/, ""), path, src, category: folderKey, categoryLabel: labelFor(folderKey), ...extra });
+  };
+  const assetPaths = new Set(Object.keys(assetModules));
+  for (const [path, url] of Object.entries(assetModules)) {
+    // Skip auto-generated .webp twins of an existing jpg/png
+    if (path.endsWith(".webp") && ["jpg", "jpeg", "png"].some((e) => assetPaths.has(path.replace(/\.webp$/, `.${e}`)))) continue;
+    const rel = path.replace("/src/assets/", "");
+    const folder = rel.includes("/") ? rel.slice(0, rel.lastIndexOf("/")) : "assets";
+    add(path, url, folder, { importPath: path.replace("/src/", "@/") });
+  }
+  for (const [path, ptr] of Object.entries(pointerModules)) {
+    if (!ptr?.url || (ptr.content_type && !ptr.content_type.startsWith("image/"))) continue;
+    const rel = path.replace("/src/assets/", "");
+    const folder = rel.includes("/") ? rel.slice(0, rel.lastIndexOf("/")) : "assets";
+    add(path, ptr.url, folder, { importPath: path.replace("/src/", "@/"), cdn: true });
+  }
+  for (const path of Object.keys(publicModules)) {
+    const servedPath = path.replace(/^\/public/, "");
+    add(servedPath, servedPath, "public");
+  }
+  return items.sort((x, y) => x.category.localeCompare(y.category) || x.name.localeCompare(y.name, undefined, { numeric: true }));
+};
+
+const ALL_IMAGES = buildImages();
+const CATEGORY_COUNTS = ALL_IMAGES.reduce<Record<string, number>>((acc, i) => ((acc[i.category] = (acc[i.category] ?? 0) + 1), acc), {});
 
 const ImageLibraryPage = () => {
   const navigate = useNavigate();
@@ -184,13 +95,7 @@ const ImageLibraryPage = () => {
   }, [authLoading, user, isAdmin, navigate, signOut]);
 
   // Flatten all images with category info
-  const allImages: ImageItem[] = Object.entries(IMAGE_CATEGORIES).flatMap(([key, category]) =>
-    category.images.map((img) => ({
-      ...img,
-      category: key as CategoryKey,
-      categoryLabel: category.label,
-    }))
-  );
+  const allImages = ALL_IMAGES;
 
   // Filter images based on search and category
   const filteredImages = allImages.filter((img) => {
@@ -211,16 +116,7 @@ const ImageLibraryPage = () => {
     }
   };
 
-  const getImageSrc = (img: ImageItem) => {
-    // For public folder images, use the path directly
-    if (img.path.startsWith("/images/")) {
-      return img.path;
-    }
-    // Resolve via Vite's glob import
-    const resolved = assetModules[img.path];
-    if (resolved) return resolved;
-    return img.path;
-  };
+  const getImageSrc = (img: ImageItem) => img.src;
 
   if (authLoading) {
     return (
@@ -299,14 +195,14 @@ const ImageLibraryPage = () => {
             <FolderOpen className="h-4 w-4 mr-2" />
             All ({allImages.length})
           </Button>
-          {Object.entries(IMAGE_CATEGORIES).map(([key, category]) => (
+          {Object.entries(CATEGORY_COUNTS).map(([key, count]) => (
             <Button
               key={key}
               variant={activeCategory === key ? "default" : "outline"}
               size="sm"
-              onClick={() => setActiveCategory(key as CategoryKey)}
+              onClick={() => setActiveCategory(key)}
             >
-              {category.label} ({category.images.length})
+              {labelFor(key)} ({count})
             </Button>
           ))}
         </div>
