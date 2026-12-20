@@ -3,6 +3,10 @@ export interface Env {
   ASSETS: Fetcher;
   DB: D1Database;
 
+  // Secrets, set in Cloudflare.
+  NOTION_API_KEY?: string;
+  GA4_API_SECRET?: string;
+
   // Temporary, public values for mirroring content from the old Lovable backend (see worker/sync).
   LOVABLE_SUPABASE_URL?: string;
   LOVABLE_SUPABASE_PUBLISHABLE_KEY?: string;

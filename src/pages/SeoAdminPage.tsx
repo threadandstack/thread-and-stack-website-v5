@@ -87,7 +87,6 @@ const SITE_PAGES = [
   
   { path: "/blog", label: "Blog", type: "site" },
   { path: "/collective", label: "Collective", type: "site" },
-  { path: "/onboarding/notionutopia", label: "Onboarding — Notion Utopia", type: "site" },
   { path: "/privacy", label: "Privacy Policy", type: "site" },
   { path: "/data-guarantee", label: "Data Guarantee", type: "site" },
   { path: "/brand-book", label: "Brand Book", type: "site" },

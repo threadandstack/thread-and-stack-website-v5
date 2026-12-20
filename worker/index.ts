@@ -1,5 +1,7 @@
 import type { Env } from "./env";
 import { functions } from "./functions";
+import { writeLeadToNotion } from "./functions/sync-lead-to-notion";
+import { retryPendingSubmissions } from "./lib/form-outbox";
 import { errorMessage, json } from "./lib/http";
 import { mirrorFromLovable } from "./sync/mirror-from-lovable";
 
@@ -33,6 +35,11 @@ export default {
   async scheduled(_controller, env, ctx): Promise<void> {
     ctx.waitUntil(
       mirrorFromLovable(env).then((summary) => console.log("Content mirror:", JSON.stringify(summary))),
+    );
+    ctx.waitUntil(
+      retryPendingSubmissions(env, { lead: writeLeadToNotion }).then((summary) =>
+        console.log("Form retries:", JSON.stringify(summary)),
+      ),
     );
   },
 } satisfies ExportedHandler<Env>;

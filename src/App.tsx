@@ -47,7 +47,6 @@ const ImageLibraryPage = lazy(() => import("./pages/ImageLibraryPage"));
 const GeoAdminPage = lazy(() => import("./pages/GeoAdminPage"));
 const AdminAnalyticsPage = lazy(() => import("./pages/AdminAnalyticsPage"));
 
-const CVPage = lazy(() => import("./pages/CVPage"));
 const NotionSystemsPage = lazy(() => import("./pages/NotionSystemsPage"));
 const RetainerLaunchPage = lazy(() => import("./pages/RetainerLaunchPage"));
 const RetainerStartupPage = lazy(() => import("./pages/RetainerStartupPage"));
@@ -74,7 +73,6 @@ const NotionMasterclassPage = lazy(() => import("./pages/NotionMasterclassPage")
 const CreativePortfolioPage = lazy(() => import("./pages/CreativePortfolioPage"));
 const NotionPortfolioPage = lazy(() => import("./pages/NotionPortfolioPage"));
 const PortfolioAccessAdminPage = lazy(() => import("./pages/PortfolioAccessAdminPage"));
-const NotionUtopiaPage = lazy(() => import("./pages/onboarding/NotionUtopiaPage"));
 const CharityMeetupApril26Page = lazy(() => import("./pages/CharityMeetupApril26Page"));
 const UnleashYourTeamPage = lazy(() => import("./pages/UnleashYourTeamPage"));
 const PowerHourThankYouPage = lazy(() => import("./pages/PowerHourThankYouPage"));
@@ -171,7 +169,6 @@ const App = () => (
             <Route path="/admin/analytics" element={<AdminAnalyticsPage />} />
             <Route path="/admin/portfolio-access" element={<PortfolioAccessAdminPage />} />
             <Route path="/favourite-fiction" element={<Navigate to="/" replace />} />
-            <Route path="/private/brendan-rodgers-cv" element={<CVPage />} />
             <Route path="/retainer/launch" element={<RetainerLaunchPage />} />
             <Route path="/retainer/startup" element={<RetainerStartupPage />} />
             <Route path="/retainer/scaleup" element={<RetainerScaleUpPage />} />
@@ -199,7 +196,6 @@ const App = () => (
             <Route path="/portfolio/creative/:itemId" element={<CreativePortfolioPage />} />
             <Route path="/portfolio/notion" element={<NotionPortfolioPage />} />
             <Route path="/portfolio/notion/:itemId" element={<NotionPortfolioPage />} />
-            <Route path="/onboarding/notionutopia" element={<NotionUtopiaPage />} />
             <Route path="/Charity-Meetup-April26" element={<CharityMeetupApril26Page />} />
             <Route path="/charity-meetup-april26" element={<CharityMeetupApril26Page />} />
             <Route path="/Unleash-Your-Team" element={<UnleashYourTeamPage />} />
