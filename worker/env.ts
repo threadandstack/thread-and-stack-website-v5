@@ -2,6 +2,7 @@
 export interface Env {
   ASSETS: Fetcher;
   DB: D1Database;
+  MEDIA: R2Bucket;
 
   // Secrets, set in Cloudflare.
   NOTION_API_KEY?: string;

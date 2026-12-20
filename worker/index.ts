@@ -3,9 +3,10 @@ import { functions } from "./functions";
 import { writeLeadToNotion } from "./functions/sync-lead-to-notion";
 import { retryPendingSubmissions } from "./lib/form-outbox";
 import { errorMessage, json } from "./lib/http";
+import { serveMedia, withMediaUrls } from "./media";
 import { mirrorFromLovable } from "./sync/mirror-from-lovable";
 
-// The Worker only handles /api/*. Everything else is the static site in dist/.
+// The Worker handles /api/* and /media/*. Everything else is the static site in dist/.
 export default {
   async fetch(request, env, ctx): Promise<Response> {
     const url = new URL(request.url);
@@ -19,7 +20,7 @@ export default {
       }
       try {
         await seedIfEmpty(env);
-        return await handler(request, env, ctx);
+        return await withMediaUrls(await handler(request, env, ctx), url.origin);
       } catch (error) {
         console.error(`Function ${match[1]} failed:`, error);
         return json({ error: errorMessage(error) }, 500);
@@ -27,6 +28,10 @@ export default {
     }
 
     if (url.pathname.startsWith("/api/")) return json({ error: "Not found" }, 404);
+
+    if (url.pathname.startsWith("/media/")) {
+      return serveMedia(request, env, decodeURIComponent(url.pathname.slice("/media/".length)));
+    }
 
     return env.ASSETS.fetch(request);
   },

@@ -1,9 +1,15 @@
 import type { Env } from "../env";
+import { MEDIA_PLACEHOLDER } from "../media";
 
 // TEMPORARY bridge for the move off Lovable.
 // Until the Notion syncs run here, copy the public content caches from the old Lovable
 // (Supabase) backend into D1 on a schedule, so this site shows the same content as the live one.
 // Remove this file, its cron trigger and the LOVABLE_* vars once the Notion syncs are ported.
+
+// Bump when the way rows are stored changes, so every table is rewritten once.
+const MIRROR_VERSION = "2";
+// Stay well inside the per-run request allowance: copy at most this many new media files per table.
+const MAX_MEDIA_COPIES = 6;
 
 type TableSpec = { table: string; key: string; arrays?: string[]; booleans?: string[] };
 
@@ -54,14 +60,19 @@ async function mirrorTable(env: Env, spec: TableSpec): Promise<number> {
 
   // The old backend re-stamps synced_at every few minutes even when nothing changed.
   // Fingerprint the content without it and skip the write when it matches the last copy.
-  const hash = await fingerprint(rows);
+  const hash = `${MIRROR_VERSION}:${await fingerprint(rows)}`;
   const previous = await env.DB.prepare("SELECT content_hash FROM mirror_state WHERE table_name = ?")
     .bind(spec.table)
     .first<{ content_hash: string }>();
   if (previous?.content_hash === hash) return 0;
 
+  // Media: make sure every referenced file is in R2, then point the content at our own copy.
+  const oldMediaBase = `${env.LOVABLE_SUPABASE_URL}/storage/v1/object/public/notion-media/`;
+  const allCopied = await copyMissingMedia(env, rows, oldMediaBase);
+
   const statements: D1PreparedStatement[] = [];
-  for (const row of rows) {
+  for (const source of rows) {
+    const row = repointMedia(source, oldMediaBase);
     const columns = Object.keys(row);
     const values = columns.map((column) => toD1(row[column], spec, column));
     statements.push(
@@ -79,14 +90,50 @@ async function mirrorTable(env: Env, spec: TableSpec): Promise<number> {
     ).bind(JSON.stringify(keys)),
   );
 
-  statements.push(
-    env.DB.prepare(
-      "INSERT OR REPLACE INTO mirror_state (table_name, content_hash, updated_at) VALUES (?, ?, strftime('%Y-%m-%dT%H:%M:%fZ','now'))",
-    ).bind(spec.table, hash),
-  );
+  // Only record the fingerprint once every file is across; otherwise the next run carries on copying.
+  if (allCopied) {
+    statements.push(
+      env.DB.prepare(
+        "INSERT OR REPLACE INTO mirror_state (table_name, content_hash, updated_at) VALUES (?, ?, strftime('%Y-%m-%dT%H:%M:%fZ','now'))",
+      ).bind(spec.table, hash),
+    );
+  }
 
   await env.DB.batch(statements);
   return rows.length;
+}
+
+/** Copies media the rows refer to that R2 does not hold yet. Returns false if some are still to do. */
+async function copyMissingMedia(env: Env, rows: Record<string, unknown>[], oldMediaBase: string): Promise<boolean> {
+  const escaped = oldMediaBase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const pattern = new RegExp(`${escaped}([^"'\\s<>)\\\\]+)`, "g");
+  const keys = new Set<string>();
+  for (const match of JSON.stringify(rows).matchAll(pattern)) keys.add(decodeURIComponent(match[1].split("?")[0]));
+
+  let copied = 0;
+  for (const key of keys) {
+    if (await env.MEDIA.head(key)) continue;
+    if (copied >= MAX_MEDIA_COPIES) return false;
+    const response = await fetch(oldMediaBase + key.split("/").map(encodeURIComponent).join("/"));
+    if (!response.ok || !response.body) {
+      console.error(`Media not found at the old backend: ${key} (${response.status})`);
+      continue;
+    }
+    await env.MEDIA.put(key, response.body, {
+      httpMetadata: { contentType: response.headers.get("Content-Type") ?? undefined },
+    });
+    copied++;
+  }
+  return true;
+}
+
+/** Rewrites old-backend media addresses in every text value to the placeholder for our own copy. */
+function repointMedia(row: Record<string, unknown>, oldMediaBase: string): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(row)) {
+    out[key] = typeof value === "string" ? value.split(oldMediaBase).join(MEDIA_PLACEHOLDER) : value;
+  }
+  return out;
 }
 
 async function fingerprint(rows: Record<string, unknown>[]): Promise<string> {
