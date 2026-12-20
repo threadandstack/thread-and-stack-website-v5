@@ -1,11 +1,5 @@
 import type { Env } from "../env";
-import {
-  confirmCoDesignCheckout,
-  confirmPowerHourCheckout,
-  createCoDesignCheckout,
-  createPowerHourCheckout,
-  paymentsWebhook,
-} from "./checkout";
+import { confirmPowerHourCheckout, createPowerHourCheckout, paymentsWebhook } from "./checkout";
 import { fetchBlogPost } from "./fetch-blog-post";
 import { fetchBlogPosts } from "./fetch-blog-posts";
 import { fetchBuilds } from "./fetch-builds";
@@ -22,9 +16,7 @@ export type FunctionHandler = (request: Request, env: Env, ctx: ExecutionContext
 // Every backend function the site can call, by the name the frontend uses.
 // Names match the old Supabase edge functions so the frontend calls stay the same.
 export const functions: Record<string, FunctionHandler> = {
-  "confirm-co-design-checkout": confirmCoDesignCheckout,
   "confirm-power-hour-checkout": confirmPowerHourCheckout,
-  "create-co-design-checkout": createCoDesignCheckout,
   "create-power-hour-checkout": createPowerHourCheckout,
   "payments-webhook": paymentsWebhook,
   "fetch-blog-post": fetchBlogPost,

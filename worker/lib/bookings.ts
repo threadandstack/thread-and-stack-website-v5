@@ -143,6 +143,9 @@ function offerName(booking: BookingRow): string {
   if (booking.variant === "co-creation-upfront") return "Co-Creation Sessions (Upfront)";
   if (booking.variant === "co-design-six") return "Co-Design Series";
   if (booking.variant === "co-design-single") return "Co-Design Single Session";
+  // A Diagnostic booked from the Co-Creation Sessions page is the first step of that engagement,
+  // so it is labelled separately. The engagement itself is invoiced, never paid by card.
+  if ((booking.source ?? "").startsWith("co-creation-sessions")) return "Stack Diagnostic (Co-Creation Sessions)";
   // The £395 hour is the Stack Diagnostic. "AI Power Hour" was its old name and only appears on past bookings.
   return "Stack Diagnostic";
 }
