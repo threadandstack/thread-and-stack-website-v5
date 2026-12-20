@@ -6,7 +6,11 @@ export interface Env {
 
   // Secrets, set in Cloudflare.
   NOTION_API_KEY?: string;
+  RESEND_KEY?: string;
   GA4_API_SECRET?: string;
+
+  // The site's public address, used in links inside emails.
+  SITE_URL?: string;
 
   // Temporary, public values for mirroring content from the old Lovable backend (see worker/sync).
   LOVABLE_SUPABASE_URL?: string;

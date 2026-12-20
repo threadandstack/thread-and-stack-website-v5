@@ -6,6 +6,8 @@ import { fetchEvents } from "./fetch-events";
 import { fetchNotionPage } from "./fetch-notion-page";
 import { fetchPortfolio } from "./fetch-portfolio";
 import { fetchPortfolioPage } from "./fetch-portfolio-page";
+import { handleEmailUnsubscribe } from "./handle-email-unsubscribe";
+import { sendTransactionalEmailFunction } from "./send-transactional-email";
 import { syncLeadToNotion } from "./sync-lead-to-notion";
 
 export type FunctionHandler = (request: Request, env: Env, ctx: ExecutionContext) => Promise<Response>;
@@ -20,5 +22,7 @@ export const functions: Record<string, FunctionHandler> = {
   "fetch-notion-page": fetchNotionPage,
   "fetch-portfolio": fetchPortfolio,
   "fetch-portfolio-page": fetchPortfolioPage,
+  "handle-email-unsubscribe": handleEmailUnsubscribe,
+  "send-transactional-email": sendTransactionalEmailFunction,
   "sync-lead-to-notion": syncLeadToNotion,
 };
