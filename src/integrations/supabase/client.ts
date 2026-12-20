@@ -33,12 +33,13 @@ const CLOUDFLARE_FUNCTIONS = new Set<string>([
   "sync-lead-to-notion",
 ]);
 
-async function invokeCloudflare(name: string, options?: { body?: unknown }) {
+async function invokeCloudflare(name: string, options?: { body?: unknown; method?: string }) {
   try {
+    const method = (options?.method ?? "POST").toUpperCase();
     const response = await fetch(`/api/fn/${name}`, {
-      method: "POST",
+      method,
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(options?.body ?? {}),
+      body: method === "GET" || method === "HEAD" ? undefined : JSON.stringify(options?.body ?? {}),
     });
     const data = await response.json().catch(() => null);
     if (!response.ok) {
@@ -58,7 +59,8 @@ const functionsDescriptor = Object.getOwnPropertyDescriptor(Object.getPrototypeO
 function withCloudflareRouting<T extends { invoke: (...args: any[]) => any }>(client: T): T {
   const invokeOldBackend = client.invoke.bind(client);
   client.invoke = (name: string, options?: any) =>
-    CLOUDFLARE_FUNCTIONS.has(name) ? invokeCloudflare(name, options) : invokeOldBackend(name, options);
+    // A name may carry a query string, as in "confirm-power-hour-checkout?sessionId=...".
+    CLOUDFLARE_FUNCTIONS.has(name.split("?")[0]) ? invokeCloudflare(name, options) : invokeOldBackend(name, options);
   return client;
 }
 

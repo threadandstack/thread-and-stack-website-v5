@@ -1,6 +1,7 @@
 import type { Env } from "./env";
 import { functions } from "./functions";
 import { writeLeadToNotion } from "./functions/sync-lead-to-notion";
+import { writeBookingToNotion } from "./lib/bookings";
 import { retryPendingSubmissions } from "./lib/form-outbox";
 import { errorMessage, json } from "./lib/http";
 import { serveMedia, withMediaUrls } from "./media";
@@ -42,7 +43,7 @@ export default {
       mirrorFromLovable(env).then((summary) => console.log("Content mirror:", JSON.stringify(summary))),
     );
     ctx.waitUntil(
-      retryPendingSubmissions(env, { lead: writeLeadToNotion }).then((summary) =>
+      retryPendingSubmissions(env, { lead: writeLeadToNotion, booking: writeBookingToNotion }).then((summary) =>
         console.log("Form retries:", JSON.stringify(summary)),
       ),
     );

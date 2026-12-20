@@ -7,6 +7,10 @@ export interface Env {
   // Secrets, set in Cloudflare.
   NOTION_API_KEY?: string;
   RESEND_KEY?: string;
+  STRIPE_KEY?: string; // live payments
+  STRIPE_WEBHOOK_SECRET?: string;
+  STRIPE_TEST_KEY?: string; // Stripe test mode, optional
+  STRIPE_TEST_WEBHOOK_SECRET?: string;
   GA4_API_SECRET?: string;
 
   // The site's public address, used in links inside emails.
