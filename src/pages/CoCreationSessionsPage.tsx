@@ -6,7 +6,6 @@ import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { CTA } from "@/components/home-draft2/CTA";
-import { CoDesignDrawer } from "@/components/home-draft2/CoDesignDrawer";
 import { DiagnosticDrawer } from "@/components/home-draft2/DiagnosticDrawer";
 import type { CoCreationVariant } from "../../supabase/functions/_shared/co-creation-plans";
 
@@ -106,7 +105,8 @@ export default function CoCreationSessionsPage() {
           <CTA theme={theme} showEyebrow={false} />
         </main>
         <Footer />
-        <CoDesignDrawer open={checkoutOpen} onOpenChange={setCheckoutOpen} initialVariant={variant} theme={theme} source="co-creation-sessions" />
+        {/* Co-Creation Sessions are invoiced, not paid by card. Both plan buttons book the £395 Stack Diagnostic, which counts towards the engagement. */}
+        <DiagnosticDrawer open={checkoutOpen} onOpenChange={setCheckoutOpen} initialMode="diagnostic" theme={theme} source={`co-creation-sessions-${variant}`} />
         <DiagnosticDrawer open={introOpen} onOpenChange={setIntroOpen} initialMode="intro" theme={theme} source="co-creation-sessions-intro" />
       </div>
     </>
