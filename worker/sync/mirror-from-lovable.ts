@@ -31,6 +31,12 @@ export async function mirrorFromLovable(env: Env): Promise<Record<string, number
       summary[spec.table] = `failed: ${error instanceof Error ? error.message : "unknown error"}`;
     }
   }
+  // Note when the mirror last ran, whether or not anything changed.
+  await env.DB.prepare(
+    "INSERT OR REPLACE INTO mirror_state (table_name, content_hash, updated_at) VALUES ('__last_run', ?, strftime('%Y-%m-%dT%H:%M:%fZ','now'))",
+  )
+    .bind(JSON.stringify(summary))
+    .run();
   return summary;
 }
 
