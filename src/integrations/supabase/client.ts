@@ -28,6 +28,8 @@ const CLOUDFLARE_FUNCTIONS = new Set<string>([
   "fetch-notion-page",
   "fetch-portfolio",
   "fetch-portfolio-page",
+  "handle-email-unsubscribe",
+  "send-transactional-email",
   "sync-lead-to-notion",
 ]);
 

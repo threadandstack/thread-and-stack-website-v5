@@ -23,10 +23,7 @@ export default function UnsubscribePage() {
     }
     (async () => {
       try {
-        const res = await fetch(
-          `${SUPABASE_URL}/functions/v1/handle-email-unsubscribe?token=${encodeURIComponent(token)}`,
-          { headers: { apikey: SUPABASE_ANON_KEY } },
-        );
+        const res = await fetch(`/api/fn/handle-email-unsubscribe?token=${encodeURIComponent(token)}`);
         const data = await res.json();
         if (res.ok && data.valid) setState("valid");
         else if (data.reason === "already_unsubscribed") setState("already");
