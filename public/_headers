@@ -1,0 +1,3 @@
+# Keep Cloudflare preview addresses out of search results; only threadandstack.com should be indexed.
+https://:worker.:account.workers.dev/*
+  X-Robots-Tag: noindex
