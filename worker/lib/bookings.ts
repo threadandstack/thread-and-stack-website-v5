@@ -143,8 +143,8 @@ function offerName(booking: BookingRow): string {
   if (booking.variant === "co-creation-upfront") return "Co-Creation Sessions (Upfront)";
   if (booking.variant === "co-design-six") return "Co-Design Series";
   if (booking.variant === "co-design-single") return "Co-Design Single Session";
-  // The £395 hour is sold as the Stack Diagnostic on the main site and as the AI Power Hour at events.
-  return (booking.source ?? "").includes("diagnostic") || (booking.source ?? "").startsWith("nav-") ? "Stack Diagnostic" : "AI Power Hour";
+  // The £395 hour is the Stack Diagnostic. "AI Power Hour" was its old name and only appears on past bookings.
+  return "Stack Diagnostic";
 }
 
 // Writes one paid booking to the Bookings database in Notion.
