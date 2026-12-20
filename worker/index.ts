@@ -1,5 +1,6 @@
 import type { Env } from "./env";
 import { functions } from "./functions";
+import { writeSubscriberToNotion } from "./functions/subscribe-newsletter";
 import { writeLeadToNotion } from "./functions/sync-lead-to-notion";
 import { writeBookingToNotion } from "./lib/bookings";
 import { retryPendingSubmissions } from "./lib/form-outbox";
@@ -44,7 +45,7 @@ export default {
     // Retry any form submissions or bookings that have not reached Notion yet.
     if (controller.cron === "*/5 * * * *") {
       ctx.waitUntil(
-        retryPendingSubmissions(env, { lead: writeLeadToNotion, booking: writeBookingToNotion }).then((summary) =>
+        retryPendingSubmissions(env, { lead: writeLeadToNotion, booking: writeBookingToNotion, newsletter: writeSubscriberToNotion }).then((summary) =>
           console.log("Form retries:", JSON.stringify(summary)),
         ),
       );

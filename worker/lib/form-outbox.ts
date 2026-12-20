@@ -4,7 +4,8 @@ import { errorMessage } from "./http";
 // Each kind of form knows how to write itself to Notion and returns the new page id.
 export type OutboxWriter = (env: Env, payload: any) => Promise<string>;
 
-const MAX_ATTEMPTS = 20;
+// After this many tries a submission is retried hourly instead of every run. It is never dropped.
+const FREQUENT_ATTEMPTS = 20;
 
 /** Saves a submission, then tries to write it to Notion straight away. Never loses the submission. */
 export async function submitThroughOutbox(
@@ -23,10 +24,11 @@ export async function submitThroughOutbox(
 
 /** Retries anything still waiting. Called on the schedule. */
 export async function retryPendingSubmissions(env: Env, writers: Record<string, OutboxWriter>): Promise<Record<string, number>> {
+  const hourly = new Date().getUTCMinutes() < 5;
   const { results } = await env.DB.prepare(
-    "SELECT id, kind, payload FROM form_submissions WHERE status = 'pending' AND attempts < ? ORDER BY created_at LIMIT 25",
+    "SELECT id, kind, payload FROM form_submissions WHERE status = 'pending' AND (attempts < ? OR ? = 1) ORDER BY created_at LIMIT 25",
   )
-    .bind(MAX_ATTEMPTS)
+    .bind(FREQUENT_ATTEMPTS, hourly ? 1 : 0)
     .all<{ id: string; kind: string; payload: string }>();
 
   let synced = 0;
