@@ -82,15 +82,11 @@ const UnleashYourTeamPage = () => {
     try {
       const leadId = crypto.randomUUID();
       const submittedAt = new Date().toISOString();
-      const { error } = await supabase.from("leads").insert({
-        email,
-        source: "unleash-your-team-resources",
-        message: "Unlocked AI starter pack resources",
-      });
-      if (error) throw error;
-      supabase.functions.invoke("sync-lead-to-notion", {
+      // The lead is saved by the backend and written to Notion (retried if Notion is unavailable).
+      const { error: leadError } = await supabase.functions.invoke("sync-lead-to-notion", {
         body: { email, name: "", message: "Unlocked AI starter pack resources", source: "unleash-your-team-resources" },
-      }).catch(() => {});
+      });
+      if (leadError) throw leadError;
       setUnlocked(true);
       try { sessionStorage.setItem(UNLOCK_STORAGE_KEY, "1"); } catch { /* ignore */ }
 

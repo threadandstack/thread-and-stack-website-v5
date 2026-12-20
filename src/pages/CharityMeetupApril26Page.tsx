@@ -81,15 +81,11 @@ const CharityMeetupApril26Page = () => {
     }
     setIsSubmitting(true);
     try {
-      const { error } = await supabase.from("leads").insert({
-        email,
-        source: "charity-meetup-april26-resources",
-        message: "Unlocked AI starter pack resources",
-      });
-      if (error) throw error;
-      supabase.functions.invoke("sync-lead-to-notion", {
+      // The lead is saved by the backend and written to Notion (retried if Notion is unavailable).
+      const { error: leadError } = await supabase.functions.invoke("sync-lead-to-notion", {
         body: { email, name: "", message: "Unlocked AI starter pack resources", source: "charity-meetup-april26-resources" },
-      }).catch(() => {});
+      });
+      if (leadError) throw leadError;
       setUnlocked(true);
       try { sessionStorage.setItem(UNLOCK_STORAGE_KEY, "1"); } catch { /* ignore */ }
       toast({ title: "Resources unlocked", description: "Thanks — links are open below." });

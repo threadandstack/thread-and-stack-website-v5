@@ -79,26 +79,17 @@ export const Contact = () => {
       const cleanName = name.trim() || null;
       const cleanEmail = email.trim();
 
-      const { error } = await supabase
-        .from('leads')
-        .insert({
-          id: leadId,
-          name: cleanName,
-          email: cleanEmail,
-          message: fullMessage || null,
-          source
-        });
 
-      if (error) throw error;
-
-      supabase.functions.invoke('sync-lead-to-notion', {
+      // The lead is saved by the backend and written to Notion (retried if Notion is unavailable).
+      const { error: leadError } = await supabase.functions.invoke('sync-lead-to-notion', {
         body: {
           name: cleanName,
           email: cleanEmail,
           message: fullMessage || null,
           source
         }
-      }).catch(err => console.error('Notion sync error:', err));
+      });
+      if (leadError) throw leadError;
 
       supabase.functions.invoke('send-transactional-email', {
         body: {

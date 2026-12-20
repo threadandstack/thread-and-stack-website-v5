@@ -69,15 +69,11 @@ const UnleashYourTeamDraft2Page = () => {
     try {
       const leadId = crypto.randomUUID();
       const submittedAt = new Date().toISOString();
-      const { error } = await supabase.from("leads").insert({
-        email,
-        source: "unleash-your-team-draft2-waitlist",
-        message: "Joined newsletter waitlist",
-      });
-      if (error) throw error;
-      supabase.functions.invoke("sync-lead-to-notion", {
+      // The lead is saved by the backend and written to Notion (retried if Notion is unavailable).
+      const { error: leadError } = await supabase.functions.invoke("sync-lead-to-notion", {
         body: { email, name: "", message: "Joined newsletter waitlist", source: "unleash-your-team-draft2-waitlist" },
-      }).catch(() => {});
+      });
+      if (leadError) throw leadError;
       setJoined(true);
       try {
         sessionStorage.setItem(WAITLIST_STORAGE_KEY, "1");

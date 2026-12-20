@@ -57,17 +57,6 @@ const Workshops = () => {
   const handleQuoteSubmit = async (values: QuoteFormValues) => {
     setIsSubmitting(true);
     try {
-      const { error } = await supabase
-        .from("workshop_quote_requests")
-        .insert([{
-          name: values.name,
-          email: values.email,
-          phase_one: values.phase_one,
-          phase_two: values.phase_two,
-          phase_three: values.phase_three,
-        }]);
-
-      if (error) throw error;
 
       const workshopMessage = [
         values.phase_one && `Phase 1: ${values.phase_one}`,
@@ -75,7 +64,8 @@ const Workshops = () => {
         values.phase_three && `Phase 3: ${values.phase_three}`,
       ].filter(Boolean).join('\n');
 
-      supabase.functions.invoke('sync-lead-to-notion', {
+      // The lead is saved by the backend and written to Notion (retried if Notion is unavailable).
+      const { error: leadError } = await supabase.functions.invoke('sync-lead-to-notion', {
         body: {
           name: values.name,
           email: values.email,
@@ -83,7 +73,8 @@ const Workshops = () => {
           source: 'workshop-quote',
           details: workshopMessage,
         }
-      }).catch(err => console.error('Notion sync error:', err));
+      });
+      if (leadError) throw leadError;
 
       toast({
         title: "Quote request submitted!",

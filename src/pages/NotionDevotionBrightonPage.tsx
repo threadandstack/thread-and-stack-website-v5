@@ -29,19 +29,13 @@ const NotionDevotionBrightonPage = () => {
 
     setIsSubmitting(true);
     try {
-      const { error: dbError } = await supabase.from("hackathon_leads").insert({
-        email,
-        source: "notion-devotion-brighton",
-        want_future_templates: wantTemplates,
-        want_community: wantCommunity,
-      });
-      if (dbError) throw dbError;
 
       const interests: string[] = [];
       if (wantTemplates) interests.push("future_templates");
       if (wantCommunity) interests.push("notion_community");
 
-      supabase.functions.invoke("sync-lead-to-notion", {
+      // The lead is saved by the backend and written to Notion (retried if Notion is unavailable).
+      const { error: leadError } = await supabase.functions.invoke("sync-lead-to-notion", {
         body: {
           email,
           name: "",
@@ -49,7 +43,8 @@ const NotionDevotionBrightonPage = () => {
           source: "notion-devotion-brighton",
           optIns: [wantTemplates && "Future Templates", wantCommunity && "Notion Community"].filter(Boolean),
         },
-      }).catch(() => {});
+      });
+      if (leadError) throw leadError;
 
       setSubmitted(true);
       toast({

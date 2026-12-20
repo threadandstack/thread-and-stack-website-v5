@@ -29,21 +29,14 @@ const NotionHackathonLondonPage = () => {
 
     setIsSubmitting(true);
     try {
-      // Store structured data in hackathon_leads table
-      const { error: dbError } = await supabase.from("hackathon_leads").insert({
-        email,
-        source: "notion-hackathon-london",
-        want_future_templates: wantTemplates,
-        want_community: wantCommunity,
-      });
-      if (dbError) throw dbError;
 
       // Also sync to Notion for CRM visibility
       const interests: string[] = [];
       if (wantTemplates) interests.push("future_templates");
       if (wantCommunity) interests.push("notion_community");
 
-      supabase.functions.invoke("sync-lead-to-notion", {
+      // The lead is saved by the backend and written to Notion (retried if Notion is unavailable).
+      const { error: leadError } = await supabase.functions.invoke("sync-lead-to-notion", {
         body: {
           email,
           name: "",
@@ -51,7 +44,8 @@ const NotionHackathonLondonPage = () => {
           source: "notion-hackathon-london",
           optIns: [wantTemplates && "Future Templates", wantCommunity && "Notion Community"].filter(Boolean),
         },
-      }).catch(() => {}); // fire-and-forget, DB insert is the source of truth
+      });
+      if (leadError) throw leadError;
 
       setSubmitted(true);
       toast({

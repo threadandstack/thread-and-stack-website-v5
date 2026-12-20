@@ -62,26 +62,18 @@ export const LetsWorkTogether = ({ source = "blog" }: LetsWorkTogetherProps) => 
       : message.trim();
 
     try {
-      const { error } = await supabase
-        .from('leads')
-        .insert({
-          name: name.trim() || null,
-          email: email.trim(),
-          message: fullMessage || null,
-          source
-        });
-
-      if (error) throw error;
 
       // Sync to Notion in background (don't await - fire and forget)
-      supabase.functions.invoke('sync-lead-to-notion', {
+      // The lead is saved by the backend and written to Notion (retried if Notion is unavailable).
+      const { error: leadError } = await supabase.functions.invoke('sync-lead-to-notion', {
         body: {
           name: name.trim() || null,
           email: email.trim(),
           message: fullMessage || null,
           source
         }
-      }).catch(err => console.error('Notion sync error:', err));
+      });
+      if (leadError) throw leadError;
 
       toast({
         title: "Thanks for reaching out!",

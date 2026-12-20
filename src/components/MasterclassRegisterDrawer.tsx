@@ -106,21 +106,10 @@ export const MasterclassRegisterDrawer = ({
     const utm = readUtm();
 
     try {
-      const { error } = await supabase.from("masterclass_registrations").insert({
-        name: validation.data.name,
-        email: validation.data.email,
-        role_org: validation.data.role_org ?? null,
-        message: validation.data.message ?? null,
-        mode,
-        consent_given: consent,
-        ...utm,
-      });
-
-      if (error) throw error;
 
       trackContactFormSubmit(`${source}-${mode}`);
 
-      // Mirror to general leads pipeline + Notion (best-effort)
+      // Build the note that goes to Notion with the registration
       const noteParts = [
         roleOrg.trim() ? `[${roleOrg.trim()}]` : "",
         `[Notion Masterclass — ${mode}]`,
@@ -128,8 +117,8 @@ export const MasterclassRegisterDrawer = ({
       ].filter(Boolean);
       const fullMessage = noteParts.join("\n\n");
 
-      supabase.functions
-        .invoke("sync-lead-to-notion", {
+      // The lead is saved by the backend and written to Notion (retried if Notion is unavailable).
+      const { error: leadError } = await supabase.functions.invoke("sync-lead-to-notion", {
           body: {
             name: validation.data.name,
             email: validation.data.email,
@@ -142,8 +131,8 @@ export const MasterclassRegisterDrawer = ({
             utmCampaign: utm.utm_campaign ?? "",
             details: `Notion Masterclass: ${mode}`,
           },
-        })
-        .catch((err) => console.error("Notion sync error:", err));
+        });
+      if (leadError) throw leadError;
 
       toast({
         title: isQuestion ? "Question received" : "You're on the list",

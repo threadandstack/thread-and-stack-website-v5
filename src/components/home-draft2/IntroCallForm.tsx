@@ -125,20 +125,12 @@ export function IntroCallForm({
         : messageLines.join("\n");
 
 
-      const { error } = await supabase.from("leads").insert({
-        id: leadId,
-        name: fullName,
-        email: cleanEmail,
-        message: fullMessage,
-        source,
-      });
-      if (error) throw error;
 
       trackContactFormSubmit(source);
 
       // Fire-and-forget: Notion sync + visitor email + admin email
-      supabase.functions
-        .invoke("sync-lead-to-notion", {
+      // The lead is saved by the backend and written to Notion (retried if Notion is unavailable).
+      const { error: leadError } = await supabase.functions.invoke("sync-lead-to-notion", {
           body: {
             name: fullName,
             email: cleanEmail,
@@ -160,8 +152,8 @@ export function IntroCallForm({
 
             },
           },
-        })
-        .catch((err) => console.error("Notion sync error:", err));
+        });
+      if (leadError) throw leadError;
 
       supabase.functions
         .invoke("send-transactional-email", {

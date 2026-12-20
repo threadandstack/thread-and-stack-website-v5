@@ -79,11 +79,11 @@ export const PasswordGate = ({ storageKey, portfolio, children }: PasswordGatePr
         source: `portfolio-access-request:${portfolio}`,
       };
 
-      const { error: insertError } = await supabase.from("leads").insert(leadData);
-      if (insertError) throw insertError;
 
       // Sync to Notion (fire-and-forget)
-      supabase.functions.invoke("sync-lead-to-notion", { body: leadData }).catch(() => {});
+      // The lead is saved by the backend and written to Notion (retried if Notion is unavailable).
+      const { error: leadError } = await supabase.functions.invoke("sync-lead-to-notion", { body: leadData });
+      if (leadError) throw leadError;
 
       analytics.trackEvent("portfolio_access_requested", { portfolio });
       toast.success("Request sent! I'll be in touch soon.");
