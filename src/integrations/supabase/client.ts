@@ -27,8 +27,6 @@ const CLOUDFLARE_FUNCTIONS = new Set<string>([
   "fetch-portfolio",
 ]);
 
-const invokeOldBackend = supabase.functions.invoke.bind(supabase.functions);
-
 async function invokeCloudflare(name: string, options?: { body?: unknown }) {
   try {
     const response = await fetch(`/api/fn/${name}`, {
@@ -47,5 +45,24 @@ async function invokeCloudflare(name: string, options?: { body?: unknown }) {
   }
 }
 
-supabase.functions.invoke = ((name: string, options?: any) =>
-  CLOUDFLARE_FUNCTIONS.has(name) ? invokeCloudflare(name, options) : invokeOldBackend(name, options)) as typeof supabase.functions.invoke;
+// supabase.functions is a getter that builds a new client on every access, so the routing has
+// to wrap the getter itself; patching one client would be thrown away on the next call.
+const functionsDescriptor = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(supabase), "functions");
+
+function withCloudflareRouting<T extends { invoke: (...args: any[]) => any }>(client: T): T {
+  const invokeOldBackend = client.invoke.bind(client);
+  client.invoke = (name: string, options?: any) =>
+    CLOUDFLARE_FUNCTIONS.has(name) ? invokeCloudflare(name, options) : invokeOldBackend(name, options);
+  return client;
+}
+
+if (functionsDescriptor?.get) {
+  const getFunctions = functionsDescriptor.get;
+  Object.defineProperty(supabase, "functions", {
+    configurable: true,
+    get: () => withCloudflareRouting(getFunctions.call(supabase)),
+  });
+} else {
+  withCloudflareRouting(supabase.functions);
+}
+
