@@ -1,11 +1,12 @@
 // Cloudflare Workers config for threadandstack.com.
-// Stage 1 of the move off Lovable: serve the built Vite site in dist/ as static files.
-// The backend Worker (API routes, D1, R2, scheduled Notion syncs) is added in stage 2.
+// The built Vite site in dist/ is served as static files; worker/index.ts handles /api/*.
+// D1 holds the Notion content caches and operational data. Notion stays the record.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "thread-and-stack-website",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
+  "main": "worker/index.ts",
   // Each branch gets its own preview address on workers.dev.
   "workers_dev": true,
   "preview_urls": true,
@@ -16,6 +17,26 @@
     // Prerendered routes are served as files; everything else falls back to the React app.
     "not_found_handling": "single-page-application",
     // Serve /about from about/index.html without redirecting to /about/, matching the live URLs.
-    "html_handling": "drop-trailing-slash"
-  }
+    "html_handling": "drop-trailing-slash",
+    "binding": "ASSETS",
+    // Only API requests reach the Worker; pages and assets are served directly.
+    "run_worker_first": ["/api/*"]
+  },
+  // TEMPORARY: public details of the old Lovable backend, used only to mirror content into D1
+  // until the Notion syncs run here. These are the same publishable values already in .env.
+  "vars": {
+    "LOVABLE_SUPABASE_URL": "https://uohhfesyumigbpqjpacl.supabase.co",
+    "LOVABLE_SUPABASE_PUBLISHABLE_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVvaGhmZXN5dW1pZ2JwcWpwYWNsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjQzNTQwNjIsImV4cCI6MjA3OTkzMDA2Mn0.YPZtQPf1w2Y2kFGg_05iqXpOqkcA1NR-Re34hZGqA7c"
+  },
+  "triggers": {
+    "crons": ["*/15 * * * *"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "threadandstack",
+      "database_id": "5d6340b6-dc3e-4cdf-8e04-b756ce4ef26d",
+      "migrations_dir": "migrations"
+    }
+  ]
 }

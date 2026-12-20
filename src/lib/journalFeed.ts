@@ -163,12 +163,8 @@ export async function fetchWritingItems(): Promise<WritingItem[]> {
 }
 
 export async function fetchBuildItems(): Promise<BuildItem[]> {
-  const { data, error } = await supabase
-    .from("build_updates_cache")
-    .select(
-      "notion_id, slug, title, build_name, build_slug, version, release_type, change_types, changelog, description, build_description, header_image_url, published_date, last_edited_time, featured"
-    )
-    .order("published_date", { ascending: false, nullsFirst: false });
+  const { data: result, error } = await supabase.functions.invoke("fetch-builds");
+  const data = result?.updates;
 
   if (error) {
     console.error("Journal: failed to load builds", error);

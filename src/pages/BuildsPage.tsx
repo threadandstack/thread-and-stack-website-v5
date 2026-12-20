@@ -187,13 +187,10 @@ const BuildsPage = () => {
 
   useEffect(() => {
     const load = async () => {
-      const { data, error } = await supabase
-        .from("build_updates_cache")
-        .select(
-          "id, slug, title, build_name, build_slug, version, release_type, change_types, changelog, description, header_image_url, html_content, published_date, last_edited_time",
-        )
-        .order("published_date", { ascending: false, nullsFirst: false })
-        .order("last_edited_time", { ascending: false, nullsFirst: false });
+      const { data: result, error } = await supabase.functions.invoke("fetch-builds", {
+        body: { withContent: true },
+      });
+      const data = result?.updates;
 
       if (error) console.error("Error loading builds:", error);
       setUpdates((data as BuildUpdate[]) || []);

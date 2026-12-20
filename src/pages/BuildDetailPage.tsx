@@ -38,12 +38,10 @@ const BuildDetailPage = () => {
   useEffect(() => {
     const load = async () => {
       setIsLoading(true);
-      const { data, error } = await supabase
-        .from("build_updates_cache")
-        .select("*")
-        .or(`build_slug.eq.${slug},slug.eq.${slug}`)
-        .order("published_date", { ascending: false, nullsFirst: false })
-        .order("last_edited_time", { ascending: false, nullsFirst: false });
+      const { data: result, error } = await supabase.functions.invoke("fetch-builds", {
+        body: { slug },
+      });
+      const data = result?.updates;
 
       if (error) console.error("Error loading build:", error);
       setUpdates((data as BuildUpdateFull[]) || []);

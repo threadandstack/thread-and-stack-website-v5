@@ -1,0 +1,9 @@
+// Bindings and variables available to the Worker. Secrets are added in Cloudflare, never in the repo.
+export interface Env {
+  ASSETS: Fetcher;
+  DB: D1Database;
+
+  // Temporary, public values for mirroring content from the old Lovable backend (see worker/sync).
+  LOVABLE_SUPABASE_URL?: string;
+  LOVABLE_SUPABASE_PUBLISHABLE_KEY?: string;
+}
