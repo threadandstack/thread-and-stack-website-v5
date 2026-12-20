@@ -25,8 +25,10 @@ const CLOUDFLARE_FUNCTIONS = new Set<string>([
   "fetch-blog-posts",
   "fetch-builds",
   "fetch-events",
+  "fetch-notion-page",
   "fetch-portfolio",
   "fetch-portfolio-page",
+  "sync-lead-to-notion",
 ]);
 
 async function invokeCloudflare(name: string, options?: { body?: unknown }) {
