@@ -4,3 +4,12 @@
 - Keep session purchase configuration and legacy booking display in the pure shared co-creation-plans module so checkout, invoices, emails and the browser agree without exposing server credentials.
 - Preserve existing checkout function names, template keys and thank-you URLs for historic bookings; accept only current variants when creating new purchases.
 - Keep authored crawler content and sitemap/admin page inventories aligned with public service detail routes so new offers remain discoverable before and after prerendering.
+# Hosting and backend (move off Lovable, in progress on `cloudflare-migration`)
+
+- The site is a Vite build served as static files by a Cloudflare Worker (`wrangler.jsonc`); `worker/index.ts` handles only `/api/*`. Cloudflare builds and deploys on every push to the production branch; `bun.lock` is the only lockfile.
+- Backend functions live in `worker/functions/`, one file per function, registered in `worker/functions/index.ts` under the same name the old Supabase edge function had, and must return the same JSON so call sites do not change.
+- The frontend still calls `supabase.functions.invoke(name)`. `src/integrations/supabase/client.ts` routes names listed in `CLOUDFLARE_FUNCTIONS` to `/api/fn/<name>`; add a name there only once its Worker function is verified against the old one. Do not add new direct `supabase.from(...)` queries; add a Worker function instead.
+- Notion is the record for anything a person reads or acts on. D1 (`migrations/`) holds only what Notion cannot do: content caches for fast pages, payment state, email suppression, admin data. Arrays are stored as JSON text and booleans as 0/1; use `worker/lib/db.ts` to convert.
+- `worker/sync/mirror-from-lovable.ts` is a temporary bridge that copies the public content caches from the old backend into D1. Remove it, its cron trigger and the `LOVABLE_*` vars once the Notion syncs run in the Worker.
+- Secrets are added in Cloudflare (or `.dev.vars` locally, which is ignored), never committed. The repo is public: no personal data, exports or keys in it.
+- Test locally with `bun run build` then `bun run dev:worker`, and check pages in a real browser, not only with curl.
