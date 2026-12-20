@@ -5,7 +5,7 @@ import { writeBookingToNotion } from "./lib/bookings";
 import { retryPendingSubmissions } from "./lib/form-outbox";
 import { errorMessage, json } from "./lib/http";
 import { serveMedia, withMediaUrls } from "./media";
-import { mirrorFromLovable } from "./sync/mirror-from-lovable";
+import { runSync, SYNC_BY_CRON } from "./sync/schedule";
 
 // The Worker handles /api/* and /media/*. Everything else is the static site in dist/.
 export default {
@@ -20,7 +20,6 @@ export default {
         return json({ error: "Method not allowed" }, 405);
       }
       try {
-        await seedIfEmpty(env);
         return await withMediaUrls(await handler(request, env, ctx), url.origin);
       } catch (error) {
         console.error(`Function ${match[1]} failed:`, error);
@@ -37,22 +36,18 @@ export default {
     return env.ASSETS.fetch(request);
   },
 
-  // Runs on the cron schedule in wrangler.jsonc.
-  async scheduled(_controller, env, ctx): Promise<void> {
-    ctx.waitUntil(
-      mirrorFromLovable(env).then((summary) => console.log("Content mirror:", JSON.stringify(summary))),
-    );
-    ctx.waitUntil(
-      retryPendingSubmissions(env, { lead: writeLeadToNotion, booking: writeBookingToNotion }).then((summary) =>
-        console.log("Form retries:", JSON.stringify(summary)),
-      ),
-    );
+  // Runs on the cron schedule in wrangler.jsonc. Each cron line maps to one Notion sync.
+  async scheduled(controller, env, ctx): Promise<void> {
+    const sync = SYNC_BY_CRON[controller.cron];
+    if (sync) ctx.waitUntil(runSync(env, sync));
+
+    // Retry any form submissions or bookings that have not reached Notion yet.
+    if (controller.cron === "*/5 * * * *") {
+      ctx.waitUntil(
+        retryPendingSubmissions(env, { lead: writeLeadToNotion, booking: writeBookingToNotion }).then((summary) =>
+          console.log("Form retries:", JSON.stringify(summary)),
+        ),
+      );
+    }
   },
 } satisfies ExportedHandler<Env>;
-
-// TEMPORARY: on a brand-new database, copy the content across straight away instead of
-// waiting for the first scheduled run. Goes when the content mirror goes.
-async function seedIfEmpty(env: Env): Promise<void> {
-  const seeded = await env.DB.prepare("SELECT 1 FROM mirror_state LIMIT 1").first();
-  if (!seeded) await mirrorFromLovable(env);
-}

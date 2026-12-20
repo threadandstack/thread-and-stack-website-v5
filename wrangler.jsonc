@@ -7,6 +7,8 @@
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
   "main": "worker/index.ts",
+  // The Notion sync renders whole pages, which needs more than the default processing time.
+  "limits": { "cpu_ms": 300000 },
   // Each branch gets its own preview address on workers.dev.
   "workers_dev": true,
   "preview_urls": true,
@@ -22,8 +24,8 @@
     // Only API and media requests reach the Worker; pages and assets are served directly.
     "run_worker_first": ["/api/*", "/media/*"]
   },
-  // TEMPORARY: public details of the old Lovable backend, used only to mirror content into D1
-  // until the Notion syncs run here. These are the same publishable values already in .env.
+  // TEMPORARY: public details of the old Lovable backend. Only used as a fallback when a page is
+  // asked for that is not in the cache yet (worker/lib/old-backend.ts). Goes at cutover.
   "vars": {
     // Used for links inside emails (unsubscribe). Points at the preview until cutover;
     // change to https://threadandstack.com when the domain moves.
@@ -32,7 +34,8 @@
     "LOVABLE_SUPABASE_PUBLISHABLE_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVvaGhmZXN5dW1pZ2JwcWpwYWNsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjQzNTQwNjIsImV4cCI6MjA3OTkzMDA2Mn0.YPZtQPf1w2Y2kFGg_05iqXpOqkcA1NR-Re34hZGqA7c"
   },
   "triggers": {
-    "crons": ["*/15 * * * *"]
+    // One line per Notion sync, a minute apart: journal, builds, portfolio, events.
+    "crons": ["*/5 * * * *", "1-59/5 * * * *", "2-59/5 * * * *", "3-59/5 * * * *"]
   },
   // Images and videos copied out of Notion (Notion's own file links expire).
   "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "threadandstack-media" }],

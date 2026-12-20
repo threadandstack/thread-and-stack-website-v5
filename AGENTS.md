@@ -10,13 +10,13 @@
 - Backend functions live in `worker/functions/`, one file per function, registered in `worker/functions/index.ts` under the same name the old Supabase edge function had, and must return the same JSON so call sites do not change.
 - The frontend still calls `supabase.functions.invoke(name)`. `src/integrations/supabase/client.ts` routes names listed in `CLOUDFLARE_FUNCTIONS` to `/api/fn/<name>`; add a name there only once its Worker function is verified against the old one. Do not add new direct `supabase.from(...)` queries; add a Worker function instead.
 - Notion is the record for anything a person reads or acts on. D1 (`migrations/`) holds only what Notion cannot do: content caches for fast pages, payment state, email suppression, admin data. Arrays are stored as JSON text and booleans as 0/1; use `worker/lib/db.ts` to convert.
-- `worker/sync/mirror-from-lovable.ts` is a temporary bridge that copies the public content caches from the old backend into D1. Remove it, its cron trigger and the `LOVABLE_*` vars once the Notion syncs run in the Worker.
+- The Notion syncs run in the Worker on a schedule (`worker/sync/schedule.ts`, one cron line each). The sync code in `worker/sync/notion/` is ported as-is from the old backend and talks to D1 and R2 through `worker/sync/store.ts`; change it with care and compare output before and after. Media is stored as `__MEDIA__/<key>` and the API swaps in the real address.
 - Secrets are added in Cloudflare (or `.dev.vars` locally, which is ignored), never committed. The repo is public: no personal data, exports or keys in it.
 - Test locally with `bun run build` then `bun run dev:worker`, and check pages in a real browser, not only with curl.
 
 # Cutover checklist (switching threadandstack.com from Lovable to Cloudflare)
 
-- Port the Notion syncs into the Worker, then remove `worker/sync/mirror-from-lovable.ts`, `worker/lib/old-backend.ts`, the `LOVABLE_*` vars and the `seedIfEmpty` call.
+- Render single pages on a cache miss in the Worker, then remove `worker/lib/old-backend.ts` and the `LOVABLE_*` vars.
 - Re-import the suppression list and unsubscribe tokens from the old database just before the switch, so anyone who opted out in the meantime stays opted out.
 - Set `SITE_URL` in `wrangler.jsonc` to `https://threadandstack.com`.
 - Point the build scripts in `scripts/` (sitemap, llms-full, prerender) at the new API instead of the old database.
