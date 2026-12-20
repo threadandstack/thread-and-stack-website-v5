@@ -1,5 +1,5 @@
 // One-off migration helper: turns JSON dumps of the old Supabase cache tables into SQL for D1.
-// Usage: node scripts/migration/caches-to-sql.mjs <folder-with-json-dumps> > seed.sql
+// Usage: node scripts/migration/caches-to-sql.mjs <folder-with-json-dumps> [table ...] > seed.sql
 // The dumps hold site content only. Keep them outside the repo.
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
@@ -10,7 +10,7 @@ if (!dir) {
   process.exit(1);
 }
 
-const TABLES = [
+const DEFAULT_TABLES = [
   "blog_posts_cache",
   "blog_content_cache",
   "build_updates_cache",
@@ -26,6 +26,8 @@ const quote = (value) => {
   if (Array.isArray(value) || typeof value === "object") value = JSON.stringify(value);
   return `'${String(value).replace(/'/g, "''")}'`;
 };
+
+const TABLES = process.argv.length > 3 ? process.argv.slice(3) : DEFAULT_TABLES;
 
 for (const table of TABLES) {
   const file = join(dir, `${table}.json`);

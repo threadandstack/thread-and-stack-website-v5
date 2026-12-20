@@ -90,10 +90,10 @@ export default function FictionFavoritesPage() {
   // Fetch existing favorites
   useEffect(() => {
     const fetchFavorites = async () => {
-      const { data, error } = await supabase
-        .from("fiction_favorites")
-        .select("id, answer, enriched_answer, emojis, cluster_key, genre, created_at")
-        .order("created_at", { ascending: false });
+      const { data: result, error } = await supabase.functions.invoke("fiction-favorites", {
+        body: { action: "list" },
+      });
+      const data = result?.favorites;
 
       if (error) {
         console.error("Error fetching favorites:", error);
@@ -204,14 +204,11 @@ export default function FictionFavoritesPage() {
 
       // Insert all titles (duplicates will be aggregated in display)
       const insertPromises = normalizedTitles.map(title => 
-        supabase
-          .from("fiction_favorites")
-          .insert({ 
-            answer: title,
-            cluster_key: generateClusterKey(title)
+        supabase.functions
+          .invoke("fiction-favorites", {
+            body: { action: "add", answer: title, clusterKey: generateClusterKey(title) },
           })
-          .select()
-          .single()
+          .then((r) => ({ data: r.data?.favorite, error: r.error }))
       );
       
       const results = await Promise.all(insertPromises);
@@ -226,7 +223,7 @@ export default function FictionFavoritesPage() {
       const firstTitle = titles[0];
       const enrichPromises = insertedItems.map(item => 
         fetch(
-          `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/enrich-fiction`,
+          `/api/fn/enrich-fiction`,
           {
             method: "POST",
             headers: {
@@ -240,7 +237,7 @@ export default function FictionFavoritesPage() {
 
       const [celebrateResponse] = await Promise.all([
         fetch(
-          `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/celebrate-fiction`,
+          `/api/fn/celebrate-fiction`,
           {
             method: "POST",
             headers: {

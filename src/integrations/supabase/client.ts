@@ -28,12 +28,15 @@ const CLOUDFLARE_FUNCTIONS = new Set<string>([
   "fetch-builds",
   "fetch-events",
   "fetch-notion-page",
+  "fetch-page-seo",
   "fetch-portfolio",
   "fetch-portfolio-page",
+  "fiction-favorites",
   "handle-email-unsubscribe",
   "send-transactional-email",
   "subscribe-newsletter",
   "sync-lead-to-notion",
+  "verify-portfolio-password",
 ]);
 
 async function invokeCloudflare(name: string, options?: { body?: unknown; method?: string }) {

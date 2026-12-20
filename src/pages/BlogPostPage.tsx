@@ -88,11 +88,10 @@ const BlogPostPage = () => {
     const fetchSeoData = async () => {
       if (!slug) return;
 
-      const { data, error } = await supabase
-        .from('page_seo')
-        .select('featured_related_blog_slug')
-        .eq('page_path', `/blog/${slug}`)
-        .single();
+      const { data: seoResult, error } = await supabase.functions.invoke("fetch-page-seo", {
+        body: { path: `/blog/${slug}` },
+      });
+      const data = seoResult?.seo;
 
       if (!error && data?.featured_related_blog_slug) {
         setFeaturedRelatedSlug(data.featured_related_blog_slug);

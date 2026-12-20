@@ -3,9 +3,11 @@ export interface Env {
   ASSETS: Fetcher;
   DB: D1Database;
   MEDIA: R2Bucket;
+  AI: Ai;
 
   // Secrets, set in Cloudflare.
   NOTION_API_KEY?: string;
+  PORTFOLIO_PASSWORD?: string; // optional master password for the private portfolio
   RESEND_KEY?: string;
   STRIPE_KEY?: string; // live payments
   STRIPE_WEBHOOK_SECRET?: string;

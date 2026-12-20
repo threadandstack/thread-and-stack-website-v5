@@ -37,6 +37,8 @@
     // One line per Notion sync, a minute apart: journal, builds, portfolio, events.
     "crons": ["*/5 * * * *", "1-59/5 * * * *", "2-59/5 * * * *", "3-59/5 * * * *"]
   },
+  // Cloudflare's own AI models, used by the book lookup on the fiction pages.
+  "ai": { "binding": "AI" },
   // Images and videos copied out of Notion (Notion's own file links expire).
   "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "threadandstack-media" }],
   "d1_databases": [

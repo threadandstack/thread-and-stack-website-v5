@@ -85,12 +85,11 @@ export function FictionDetailModal({ isOpen, onClose, title, clusterKey, genreCo
       const effectiveClusterKey = clusterKey || generateClusterKey(title);
       
       const [countResult, detailsResult] = await Promise.all([
-        supabase
-          .from("fiction_favorites")
-          .select("id", { count: "exact" })
-          .eq("cluster_key", effectiveClusterKey),
+        supabase.functions
+          .invoke("fiction-favorites", { body: { action: "count", clusterKey: effectiveClusterKey } })
+          .then((r) => ({ count: r.data?.count ?? 0 })),
         fetch(
-          `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/fetch-book-details`,
+          `/api/fn/fetch-book-details`,
           {
             method: "POST",
             headers: {
@@ -132,16 +131,15 @@ export function FictionDetailModal({ isOpen, onClose, title, clusterKey, genreCo
       const effectiveClusterKey = clusterKey || generateClusterKey(title);
       
       // Insert a new entry for this book
-      const { error } = await supabase
-        .from("fiction_favorites")
-        .insert({
+      const { error } = await supabase.functions.invoke("fiction-favorites", {
+        body: {
+          action: "add",
           answer: title,
-          cluster_key: effectiveClusterKey,
-          enriched_answer: title, // Use plain title for votes
+          clusterKey: effectiveClusterKey,
+          enrichedAnswer: title, // Use plain title for votes
           emojis: "📚✨",
-          is_repeat_visitor: true,
-          device_type: /Mobile|Android|iPhone/i.test(navigator.userAgent) ? "mobile" : "desktop"
-        });
+        },
+      });
 
       if (error) throw error;
 
