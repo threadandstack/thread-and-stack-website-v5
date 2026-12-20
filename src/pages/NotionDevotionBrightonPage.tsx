@@ -47,6 +47,7 @@ const NotionDevotionBrightonPage = () => {
           name: "",
           message: `Notion Devotion Brighton template request. Interests: ${interests.length ? interests.join(", ") : "template only"}`,
           source: "notion-devotion-brighton",
+          optIns: [wantTemplates && "Future Templates", wantCommunity && "Notion Community"].filter(Boolean),
         },
       }).catch(() => {});
 

@@ -135,6 +135,12 @@ export const MasterclassRegisterDrawer = ({
             email: validation.data.email,
             message: fullMessage || null,
             source: `notion-masterclass-${mode}`,
+            role: roleOrg.trim(),
+            consent,
+            utmSource: utm.utm_source ?? "",
+            utmMedium: utm.utm_medium ?? "",
+            utmCampaign: utm.utm_campaign ?? "",
+            details: `Notion Masterclass: ${mode}`,
           },
         })
         .catch((err) => console.error("Notion sync error:", err));

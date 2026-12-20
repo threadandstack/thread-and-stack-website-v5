@@ -80,7 +80,8 @@ const Workshops = () => {
           name: values.name,
           email: values.email,
           message: workshopMessage || 'Workshop quote request',
-          source: 'workshop-quote'
+          source: 'workshop-quote',
+          details: workshopMessage,
         }
       }).catch(err => console.error('Notion sync error:', err));
 

@@ -87,6 +87,9 @@ const CharityMeetupApril26Page = () => {
         message: "Unlocked AI starter pack resources",
       });
       if (error) throw error;
+      supabase.functions.invoke("sync-lead-to-notion", {
+        body: { email, name: "", message: "Unlocked AI starter pack resources", source: "charity-meetup-april26-resources" },
+      }).catch(() => {});
       setUnlocked(true);
       try { sessionStorage.setItem(UNLOCK_STORAGE_KEY, "1"); } catch { /* ignore */ }
       toast({ title: "Resources unlocked", description: "Thanks — links are open below." });

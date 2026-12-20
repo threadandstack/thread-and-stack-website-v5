@@ -49,6 +49,7 @@ const NotionHackathonLondonV2Page = () => {
               interests.length ? interests.join(", ") : "template only"
             }`,
             source: "notion-hackathon-london-v2",
+            optIns: [wantTemplates && "Future Templates", wantCommunity && "Notion Community"].filter(Boolean),
           },
         })
         .catch(() => {});

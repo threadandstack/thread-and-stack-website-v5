@@ -49,6 +49,7 @@ const NotionHackathonLondonPage = () => {
           name: "",
           message: `Hackathon template request. Interests: ${interests.length ? interests.join(", ") : "template only"}`,
           source: "notion-hackathon-london",
+          optIns: [wantTemplates && "Future Templates", wantCommunity && "Notion Community"].filter(Boolean),
         },
       }).catch(() => {}); // fire-and-forget, DB insert is the source of truth
 

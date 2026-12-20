@@ -75,6 +75,9 @@ const UnleashYourTeamDraft2Page = () => {
         message: "Joined newsletter waitlist",
       });
       if (error) throw error;
+      supabase.functions.invoke("sync-lead-to-notion", {
+        body: { email, name: "", message: "Joined newsletter waitlist", source: "unleash-your-team-draft2-waitlist" },
+      }).catch(() => {});
       setJoined(true);
       try {
         sessionStorage.setItem(WAITLIST_STORAGE_KEY, "1");
