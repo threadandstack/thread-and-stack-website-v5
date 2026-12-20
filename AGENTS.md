@@ -13,3 +13,13 @@
 - `worker/sync/mirror-from-lovable.ts` is a temporary bridge that copies the public content caches from the old backend into D1. Remove it, its cron trigger and the `LOVABLE_*` vars once the Notion syncs run in the Worker.
 - Secrets are added in Cloudflare (or `.dev.vars` locally, which is ignored), never committed. The repo is public: no personal data, exports or keys in it.
 - Test locally with `bun run build` then `bun run dev:worker`, and check pages in a real browser, not only with curl.
+
+# Cutover checklist (switching threadandstack.com from Lovable to Cloudflare)
+
+- Port the Notion syncs into the Worker, then remove `worker/sync/mirror-from-lovable.ts`, `worker/lib/old-backend.ts`, the `LOVABLE_*` vars and the `seedIfEmpty` call.
+- Re-import the suppression list and unsubscribe tokens from the old database just before the switch, so anyone who opted out in the meantime stays opted out.
+- Set `SITE_URL` in `wrangler.jsonc` to `https://threadandstack.com`.
+- Point the build scripts in `scripts/` (sitemap, llms-full, prerender) at the new API instead of the old database.
+- DNS: point the root and `www` at the Worker; remove the Lovable records (`notify` delegation and the four `lovable` verification records); repoint DMARC reports away from Lovable.
+- Merge `cloudflare-migration` into `main`, make `main` the production branch in Cloudflare, and disconnect Lovable from the repo.
+- Remove the `supabase/` folder and the Supabase client once nothing calls the old backend.
