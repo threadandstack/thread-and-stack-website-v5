@@ -51,12 +51,11 @@ const PortfolioAccessAdminPage = () => {
   const { data: codes = [], isLoading: codesLoading } = useQuery({
     queryKey: ["portfolio-access-codes"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("portfolio_access_codes")
-        .select("*")
-        .order("created_at", { ascending: false });
+      const { data, error } = await supabase.functions.invoke("admin-portfolio-access", {
+        body: { action: "list" },
+      });
       if (error) throw error;
-      return data as AccessCode[];
+      return data.codes as AccessCode[];
     },
     enabled: !!user && isAdmin,
   });
@@ -64,13 +63,11 @@ const PortfolioAccessAdminPage = () => {
   const { data: logs = [], isLoading: logsLoading } = useQuery({
     queryKey: ["portfolio-access-logs"],
     queryFn: async () => {
-      const { data: logsData, error } = await supabase
-        .from("portfolio_access_logs")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(1000);
+      const { data: logsData, error } = await supabase.functions.invoke("admin-portfolio-access", {
+        body: { action: "list" },
+      });
       if (error) throw error;
-      return logsData as AccessLog[];
+      return logsData.logs as AccessLog[];
     },
     enabled: !!user && isAdmin,
   });
@@ -82,9 +79,9 @@ const PortfolioAccessAdminPage = () => {
 
   const addCodeMutation = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase
-        .from("portfolio_access_codes")
-        .insert({ code: newCode.trim(), label: newLabel.trim() });
+      const { error } = await supabase.functions.invoke("admin-portfolio-access", {
+        body: { action: "add", code: newCode.trim(), label: newLabel.trim() },
+      });
       if (error) throw error;
     },
     onSuccess: () => {
@@ -98,10 +95,9 @@ const PortfolioAccessAdminPage = () => {
 
   const toggleCodeMutation = useMutation({
     mutationFn: async ({ id, active }: { id: string; active: boolean }) => {
-      const { error } = await supabase
-        .from("portfolio_access_codes")
-        .update({ active })
-        .eq("id", id);
+      const { error } = await supabase.functions.invoke("admin-portfolio-access", {
+        body: { action: "toggle", id, active },
+      });
       if (error) throw error;
     },
     onSuccess: () => {

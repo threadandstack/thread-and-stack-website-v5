@@ -1,55 +1,35 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import type { User } from "@supabase/supabase-js";
 
-// Allowed admin emails
-const ALLOWED_ADMIN_EMAILS = [
-  "br@brendanrodgers.uk",
-  "br@threadandstack.com",
-];
+export interface AdminUser {
+  email: string;
+}
 
+/**
+ * Who is signed in to the admin screens.
+ * Sign-in is by emailed link; the backend keeps the session in a cookie and decides who is an admin.
+ */
 export const useAdminAuth = () => {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<AdminUser | null>(null);
   const [loading, setLoading] = useState(true);
-  const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
-    // Set up auth state listener BEFORE getting session
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (event, session) => {
-        const currentUser = session?.user ?? null;
-        setUser(currentUser);
-        
-        if (currentUser?.email) {
-          setIsAdmin(ALLOWED_ADMIN_EMAILS.includes(currentUser.email.toLowerCase()));
-        } else {
-          setIsAdmin(false);
-        }
-        
-        setLoading(false);
-      }
-    );
-
-    // Get initial session
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      const currentUser = session?.user ?? null;
-      setUser(currentUser);
-      
-      if (currentUser?.email) {
-        setIsAdmin(ALLOWED_ADMIN_EMAILS.includes(currentUser.email.toLowerCase()));
-      } else {
-        setIsAdmin(false);
-      }
-      
+    let cancelled = false;
+    supabase.functions.invoke("admin-session").then(({ data }) => {
+      if (cancelled) return;
+      setUser(data?.user ?? null);
       setLoading(false);
     });
-
-    return () => subscription.unsubscribe();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  const signOut = async () => {
-    await supabase.auth.signOut();
-  };
+  const signOut = useCallback(async () => {
+    await supabase.functions.invoke("admin-logout");
+    setUser(null);
+  }, []);
 
-  return { user, loading, isAdmin, signOut };
+  // Anyone with a session is an admin: the backend only ever creates sessions for admins.
+  return { user, loading, isAdmin: !!user, signOut };
 };

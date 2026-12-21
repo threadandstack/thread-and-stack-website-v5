@@ -42,7 +42,6 @@ const BrandBook = lazy(() => import("./components/BrandBook"));
 const SeoAdminPage = lazy(() => import("./pages/SeoAdminPage"));
 const AdminLoginPage = lazy(() => import("./pages/AdminLoginPage"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
-const AdminResetPassword = lazy(() => import("./pages/AdminResetPassword"));
 const ImageLibraryPage = lazy(() => import("./pages/ImageLibraryPage"));
 const GeoAdminPage = lazy(() => import("./pages/GeoAdminPage"));
 const AdminAnalyticsPage = lazy(() => import("./pages/AdminAnalyticsPage"));
@@ -161,7 +160,6 @@ const App = () => (
             
             <Route path="/v/pick-a-lane" element={<IndexPickALane />} />
             <Route path="/admin/login" element={<AdminLoginPage />} />
-            <Route path="/admin/reset-password" element={<AdminResetPassword />} />
             <Route path="/admin" element={<AdminDashboard />} />
             <Route path="/admin/seo" element={<SeoAdminPage />} />
             <Route path="/admin/images" element={<ImageLibraryPage />} />

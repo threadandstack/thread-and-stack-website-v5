@@ -21,6 +21,17 @@ export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABL
 // served by the Cloudflare Worker at /api/fn/<name>; everything else still goes to the old
 // backend. Call sites keep using supabase.functions.invoke() and get the same { data, error }.
 const CLOUDFLARE_FUNCTIONS = new Set<string>([
+  "admin-login",
+  "admin-logout",
+  "admin-page-seo",
+  "admin-portfolio-access",
+  "admin-session",
+  "admin-verify",
+  "geo-ai-test",
+  "geo-scan-page",
+  "get-analytics",
+  "sync-blog-cache",
+  "sync-portfolio-cache",
   "confirm-power-hour-checkout",
   "create-power-hour-checkout",
   "fetch-blog-post",

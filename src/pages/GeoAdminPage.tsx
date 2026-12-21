@@ -151,9 +151,7 @@ const GeoAdminPage = () => {
 
   const fetchBlogPosts = async () => {
     try {
-      const response = await fetch(
-        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/fetch-blog-posts`
-      );
+      const response = await fetch("/api/fn/fetch-blog-posts");
       if (response.ok) {
         const data = await response.json();
         setBlogPosts(data.posts || []);

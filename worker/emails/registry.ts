@@ -16,6 +16,7 @@ import { template as unleashResourcesConfirmation } from './unleash-resources-co
 import { template as unleashLeadAdminNotification } from './unleash-lead-admin-notification'
 import { template as leadVisitorConfirmation } from './lead-visitor-confirmation'
 import { template as leadAdminNotification } from './lead-admin-notification'
+import { template as adminLoginLink } from './admin-login-link'
 
 export const TEMPLATES: Record<string, TemplateEntry> = {
   'power-hour-buyer-confirmation': powerHourBuyerConfirmation,
@@ -26,4 +27,5 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'unleash-lead-admin-notification': unleashLeadAdminNotification,
   'lead-visitor-confirmation': leadVisitorConfirmation,
   'lead-admin-notification': leadAdminNotification,
+  'admin-login-link': adminLoginLink,
 }

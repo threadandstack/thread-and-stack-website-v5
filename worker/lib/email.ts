@@ -20,7 +20,14 @@ export type SendResult =
  */
 export async function sendTransactionalEmail(
   env: Env,
-  input: { templateName: string; recipientEmail?: string; idempotencyKey?: string; templateData?: Record<string, any> },
+  input: {
+    templateName: string;
+    recipientEmail?: string;
+    idempotencyKey?: string;
+    templateData?: Record<string, any>;
+    /** Skip the per-address daily cap. Only for mail the recipient asked for themselves, such as a sign-in link. */
+    skipDailyLimit?: boolean;
+  },
 ): Promise<SendResult> {
   const template = TEMPLATES[input.templateName];
   if (!template) return { ok: false, status: "failed", error: `Template '${input.templateName}' not found` };
@@ -49,7 +56,7 @@ export async function sendTransactionalEmail(
     .first();
   if (already) return { ok: true, status: "duplicate" };
 
-  if (!template.to) {
+  if (!template.to && !input.skipDailyLimit) {
     const recent = await env.DB.prepare(
       "SELECT count(*) AS n FROM email_send_log WHERE recipient_email = ? AND status = 'sent' AND created_at > strftime('%Y-%m-%dT%H:%M:%fZ','now','-1 day')",
     )

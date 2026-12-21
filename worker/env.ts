@@ -6,6 +6,7 @@ export interface Env {
   AI: Ai;
 
   // Secrets, set in Cloudflare.
+  ADMIN_EMAILS?: string; // who may sign in to /admin, comma-separated
   NOTION_API_KEY?: string;
   PORTFOLIO_PASSWORD?: string; // optional master password for the private portfolio
   RESEND_KEY?: string;

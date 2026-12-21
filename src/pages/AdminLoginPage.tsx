@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,49 +9,43 @@ import { toast } from "sonner";
 import { ArrowLeft, Loader2 } from "lucide-react";
 import { Link } from "react-router-dom";
 
+// Sign-in is by emailed link: enter your email, open the link, and you're in. No password.
 const AdminLoginPage = () => {
   const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const [isForgotPassword, setIsForgotPassword] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const token = searchParams.get("token");
+  const [verifying, setVerifying] = useState(!!token);
+  const verifyStarted = useRef(false);
   const navigate = useNavigate();
 
-  const handleLogin = async (e: React.FormEvent) => {
+  // Arriving from the emailed link: exchange its token for a signed-in session.
+  useEffect(() => {
+    if (!token || verifyStarted.current) return;
+    verifyStarted.current = true;
+    supabase.functions.invoke("admin-verify", { body: { token } }).then(({ error }) => {
+      if (error) {
+        toast.error(error.message || "This sign-in link didn't work. Ask for a new one.");
+        setSearchParams({}, { replace: true });
+        setVerifying(false);
+        return;
+      }
+      toast.success("Signed in");
+      navigate("/admin", { replace: true });
+    });
+  }, [token, navigate, setSearchParams]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-
-    const { error } = await supabase.auth.signInWithPassword({
-      email: email.trim(),
-      password,
-    });
-
-    if (error) {
-      toast.error(error.message);
-      setLoading(false);
-      return;
-    }
-
-    toast.success("Logged in successfully");
-    navigate("/admin");
-  };
-
-  const handleForgotPassword = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-
-    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: `${window.location.origin}/admin/reset-password`,
-    });
-
-    if (error) {
-      toast.error(error.message);
-      setLoading(false);
-      return;
-    }
-
-    toast.success("Password reset link sent! Check your email.");
-    setIsForgotPassword(false);
+    const { error } = await supabase.functions.invoke("admin-login", { body: { email: email.trim() } });
     setLoading(false);
+    if (error) {
+      toast.error("Couldn't send the link. Please try again.");
+      return;
+    }
+    setSent(true);
   };
 
   return (
@@ -65,16 +59,32 @@ const AdminLoginPage = () => {
               </Button>
             </Link>
           </div>
-          <CardTitle>{isForgotPassword ? "Reset Password" : "Admin Login"}</CardTitle>
+          <CardTitle>{sent ? "Check your email" : "Admin Login"}</CardTitle>
           <CardDescription>
-            {isForgotPassword 
-              ? "Enter your email to receive a password reset link" 
-              : "Sign in to access the admin panel"}
+            {verifying
+              ? "Signing you in…"
+              : sent
+                ? "If that address is an admin's, a sign-in link is on its way. It works once and lasts 15 minutes."
+                : "Enter your email and we'll send you a sign-in link. No password needed."}
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {isForgotPassword ? (
-            <form onSubmit={handleForgotPassword} className="space-y-4">
+          {verifying ? (
+            <div className="flex justify-center py-4">
+              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+            </div>
+          ) : sent ? (
+            <div className="text-center">
+              <button
+                type="button"
+                onClick={() => setSent(false)}
+                className="text-sm text-primary hover:underline"
+              >
+                Use a different email
+              </button>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="email">Email</Label>
                 <Input
@@ -83,6 +93,7 @@ const AdminLoginPage = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="admin@example.com"
+                  autoComplete="email"
                   required
                 />
               </div>
@@ -93,65 +104,10 @@ const AdminLoginPage = () => {
                     Sending...
                   </>
                 ) : (
-                  "Send Reset Link"
+                  "Email me a sign-in link"
                 )}
               </Button>
-              <div className="text-center">
-                <button
-                  type="button"
-                  onClick={() => setIsForgotPassword(false)}
-                  className="text-sm text-primary hover:underline"
-                >
-                  Back to login
-                </button>
-              </div>
             </form>
-          ) : (
-            <>
-              <form onSubmit={handleLogin} className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="email">Email</Label>
-                  <Input
-                    id="email"
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="admin@example.com"
-                    required
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="password">Password</Label>
-                  <Input
-                    id="password"
-                    type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••"
-                    required
-                  />
-                </div>
-                <Button type="submit" className="w-full" disabled={loading}>
-                  {loading ? (
-                    <>
-                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                      Signing in...
-                    </>
-                  ) : (
-                    "Sign In"
-                  )}
-                </Button>
-              </form>
-              <div className="mt-4 text-center">
-                <button
-                  type="button"
-                  onClick={() => setIsForgotPassword(true)}
-                  className="text-sm text-muted-foreground hover:text-primary hover:underline"
-                >
-                  Forgot password?
-                </button>
-              </div>
-            </>
           )}
         </CardContent>
       </Card>

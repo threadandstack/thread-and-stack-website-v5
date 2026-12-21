@@ -25,6 +25,22 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
+// Sends a social-sharing image to the site's own storage and returns its address.
+async function uploadSeoImage(fileName: string, file: File): Promise<{ url?: string; error?: Error }> {
+  try {
+    const response = await fetch(`/api/fn/admin-upload-image?name=${encodeURIComponent(fileName)}`, {
+      method: "POST",
+      headers: { "Content-Type": file.type },
+      body: file,
+    });
+    const data = await response.json().catch(() => null);
+    if (!response.ok || !data?.url) return { error: new Error(data?.error || "Upload failed") };
+    return { url: data.url };
+  } catch (error) {
+    return { error: error instanceof Error ? error : new Error("Upload failed") };
+  }
+}
+
 interface PageSeo {
   id: string;
   page_path: string;
@@ -134,25 +150,20 @@ const SeoAdminPage = () => {
   }, [isAdmin]);
 
   const fetchEntries = async () => {
-    const { data, error } = await supabase
-      .from('page_seo')
-      .select('*')
-      .order('page_path');
+    const { data, error } = await supabase.functions.invoke("admin-page-seo", { body: { action: "list" } });
     
     if (error) {
       toast.error("Failed to fetch SEO entries");
       console.error(error);
     } else {
-      setEntries(data || []);
+      setEntries(data?.entries || []);
     }
     setLoading(false);
   };
 
   const fetchBlogPosts = async () => {
     try {
-      const response = await fetch(
-        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/fetch-blog-posts`
-      );
+      const response = await fetch("/api/fn/fetch-blog-posts");
       if (response.ok) {
         const data = await response.json();
         setBlogPosts(data.posts || []);
@@ -248,10 +259,9 @@ const SeoAdminPage = () => {
     };
 
     if (editingEntry) {
-      const { error } = await supabase
-        .from('page_seo')
-        .update(dataToSave)
-        .eq('id', editingEntry.id);
+      const { error } = await supabase.functions.invoke("admin-page-seo", {
+        body: { action: "save", id: editingEntry.id, entry: dataToSave },
+      });
 
       if (error) {
         toast.error("Failed to update entry");
@@ -262,12 +272,12 @@ const SeoAdminPage = () => {
         fetchEntries();
       }
     } else {
-      const { error } = await supabase
-        .from('page_seo')
-        .insert(dataToSave);
+      const { error } = await supabase.functions.invoke("admin-page-seo", {
+        body: { action: "save", entry: dataToSave },
+      });
 
       if (error) {
-        if (error.code === '23505') {
+        if (/already exists/i.test(error.message)) {
           toast.error("A page with this path already exists");
         } else {
           toast.error("Failed to create entry");
@@ -284,10 +294,7 @@ const SeoAdminPage = () => {
   const handleDelete = async (id: string) => {
     if (!confirm("Are you sure you want to delete this entry?")) return;
 
-    const { error } = await supabase
-      .from('page_seo')
-      .delete()
-      .eq('id', id);
+    const { error } = await supabase.functions.invoke("admin-page-seo", { body: { action: "delete", id } });
 
     if (error) {
       toast.error("Failed to delete entry");
@@ -313,9 +320,7 @@ const SeoAdminPage = () => {
     const fileExt = file.name.split('.').pop();
     const fileName = `${formData.page_path.replace(/\//g, '-').replace(/^-/, '')}-${type}-${Date.now()}.${fileExt}`;
 
-    const { error: uploadError } = await supabase.storage
-      .from('og-images')
-      .upload(fileName, file);
+    const { url: uploadedUrl, error: uploadError } = await uploadSeoImage(fileName, file);
 
     if (uploadError) {
       toast.error("Failed to upload image");
@@ -324,9 +329,7 @@ const SeoAdminPage = () => {
       return;
     }
 
-    const { data: urlData } = supabase.storage
-      .from('og-images')
-      .getPublicUrl(fileName);
+    const urlData = { publicUrl: uploadedUrl as string };
 
     if (type === 'og') {
       setFormData(prev => ({ ...prev, og_image_path: urlData.publicUrl }));
@@ -342,8 +345,7 @@ const SeoAdminPage = () => {
     if (!path) return null;
     if (path.startsWith('http')) return path;
     if (path.startsWith('/')) return path; // Local public folder path
-    const { data } = supabase.storage.from('og-images').getPublicUrl(path);
-    return data.publicUrl;
+    return `/media/og-images/${path}`;
   };
 
   const handleInlineImageUpload = async (e: React.ChangeEvent<HTMLInputElement>, entryId: string, pagePath: string) => {
@@ -360,9 +362,7 @@ const SeoAdminPage = () => {
     const fileExt = file.name.split('.').pop();
     const fileName = `${pagePath.replace(/\//g, '-').replace(/^-/, '')}-og-${Date.now()}.${fileExt}`;
 
-    const { error: uploadError } = await supabase.storage
-      .from('og-images')
-      .upload(fileName, file);
+    const { url: uploadedUrl, error: uploadError } = await uploadSeoImage(fileName, file);
 
     if (uploadError) {
       toast.error("Failed to upload image");
@@ -371,15 +371,12 @@ const SeoAdminPage = () => {
       return;
     }
 
-    const { data: urlData } = supabase.storage
-      .from('og-images')
-      .getPublicUrl(fileName);
+    const urlData = { publicUrl: uploadedUrl as string };
 
     // Update the entry in the database
-    const { error: updateError } = await supabase
-      .from('page_seo')
-      .update({ og_image_path: urlData.publicUrl })
-      .eq('id', entryId);
+    const { error: updateError } = await supabase.functions.invoke("admin-page-seo", {
+      body: { action: "set-image", id: entryId, og_image_path: urlData.publicUrl },
+    });
 
     if (updateError) {
       toast.error("Failed to update entry");
