@@ -18,11 +18,8 @@ import { pages, SITE, type PageContent } from "./lib/page-content";
 const DIST = resolve("dist");
 const SHELL_PATH = resolve(DIST, "index.html");
 
-const SUPABASE_URL =
-  process.env.VITE_SUPABASE_URL || "https://uohhfesyumigbpqjpacl.supabase.co";
-const SUPABASE_ANON_KEY =
-  process.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVvaGhmZXN5dW1pZ2JwcWpwYWNsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjQzNTQwNjIsImV4cCI6MjA3OTkzMDA2Mn0.YPZtQPf1w2Y2kFGg_05iqXpOqkcA1NR-Re34hZGqA7c";
+// Journal data comes from the live site itself (worker/functions/build-data.ts).
+const SITE_DATA_URL = process.env.SITE_DATA_URL || "https://threadandstack.com";
 
 function escapeHtml(s: string): string {
   return s
@@ -201,24 +198,8 @@ async function fetchBlogPosts(): Promise<BlogRow[]> {
   try {
     // Join content cache (html_content) with posts cache (header_image_url + published_date)
     const [contentRes, postsRes] = await Promise.all([
-      fetch(
-        `${SUPABASE_URL}/rest/v1/blog_content_cache?select=slug,title,description,html_content,reading_time,synced_at`,
-        {
-          headers: {
-            apikey: SUPABASE_ANON_KEY,
-            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-          },
-        }
-      ),
-      fetch(
-        `${SUPABASE_URL}/rest/v1/blog_posts_cache?select=slug,header_image_url,og_image_url,published_date`,
-        {
-          headers: {
-            apikey: SUPABASE_ANON_KEY,
-            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-          },
-        }
-      ),
+      fetch(`${SITE_DATA_URL}/api/fn/build-data?table=blog_content_cache`),
+      fetch(`${SITE_DATA_URL}/api/fn/build-data?table=blog_posts_cache`),
     ]);
     if (!contentRes.ok) {
       console.warn(`[prerender] blog fetch failed: ${contentRes.status}`);

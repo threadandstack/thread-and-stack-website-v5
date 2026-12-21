@@ -3,6 +3,7 @@ import { adminOnly } from "../lib/admin";
 import { syncBlogCache } from "../sync/notion/sync-blog-cache";
 import { syncPortfolioCache } from "../sync/notion/sync-portfolio-cache";
 import { adminLogin, adminLogout, adminPageSeo, adminPortfolioAccess, adminSession, adminUploadImage, adminVerify, getAnalytics } from "./admin";
+import { buildData } from "./build-data";
 import { confirmPowerHourCheckout, createPowerHourCheckout, paymentsWebhook } from "./checkout";
 import { fetchBlogPost } from "./fetch-blog-post";
 import { fetchBookDetails } from "./fetch-book-details";
@@ -24,6 +25,7 @@ export type FunctionHandler = (request: Request, env: Env, ctx: ExecutionContext
 // Every backend function the site can call, by the name the frontend uses.
 // Names match the old Supabase edge functions so the frontend calls stay the same.
 export const functions: Record<string, FunctionHandler> = {
+  "build-data": buildData,
   "confirm-power-hour-checkout": confirmPowerHourCheckout,
   "create-power-hour-checkout": createPowerHourCheckout,
   "payments-webhook": paymentsWebhook,

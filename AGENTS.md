@@ -15,12 +15,15 @@
 - Secrets are added in Cloudflare (or `.dev.vars` locally, which is ignored), never committed. The repo is public: no personal data, exports or keys in it.
 - Test locally with `bun run build` then `bun run dev:worker`, and check pages in a real browser, not only with curl.
 
-# Cutover checklist (switching threadandstack.com from Lovable to Cloudflare)
+# After the switch (threadandstack.com went live on Cloudflare on 21 December 2026)
 
-- Render single pages on a cache miss in the Worker, then remove `worker/lib/old-backend.ts` and the `LOVABLE_*` vars.
-- Re-import the suppression list and unsubscribe tokens from the old database just before the switch, so anyone who opted out in the meantime stays opted out.
-- Set `SITE_URL` in `wrangler.jsonc` to `https://threadandstack.com`.
-- Point the build scripts in `scripts/` (sitemap, llms-full, prerender) at the new API instead of the old database.
-- DNS: point the root and `www` at the Worker; remove the Lovable records (`notify` delegation and the four `lovable` verification records); repoint DMARC reports away from Lovable.
-- Merge `cloudflare-migration` into `main`, make `main` the production branch in Cloudflare, and disconnect Lovable from the repo.
-- Remove the `supabase/` folder and the Supabase client once nothing calls the old backend.
+Done: the root and `www` are custom domains on the Worker; `SITE_URL` is the live address; the build scripts read journal data from the live site (`/api/fn/build-data`); all data was checked against the old database at the switch (leads, bookings, SEO settings, fiction, access codes, suppression list all matched).
+
+Still to do:
+- Stripe: add a webhook for `https://threadandstack.com/api/fn/payments-webhook?env=live` (events `checkout.session.completed`, `checkout.session.async_payment_succeeded`) and save its signing secret as `STRIPE_WEBHOOK_SECRET`. Until then a booking is only recorded when the buyer returns to the thank-you page.
+- Render single pages on a cache miss in the Worker, then remove `worker/lib/old-backend.ts` and the `LOVABLE_*` vars. This is the last thing that calls the old backend.
+- Remove the `supabase/` folder, the Supabase client and its entries in the Content-Security-Policy in `index.html` once nothing calls the old backend. The old Co-Design drawer and thank-you page still call it and have no offer behind them.
+- DNS: remove the Lovable records (`notify` delegation and the four `lovable` verification records); repoint DMARC reports away from Lovable; turn on "Always Use HTTPS".
+- Resend: add a bounce and complaint webhook that feeds the suppression list.
+- Merge `cloudflare-migration` into `main` and make `main` the production branch in Cloudflare.
+- Journal posts share the site's general social image; only the structured data carries the post's own image (as before the move).

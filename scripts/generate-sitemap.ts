@@ -7,11 +7,8 @@ import { resolve } from "path";
 
 const BASE_URL = "https://threadandstack.com";
 
-const SUPABASE_URL =
-  process.env.VITE_SUPABASE_URL || "https://uohhfesyumigbpqjpacl.supabase.co";
-const SUPABASE_ANON_KEY =
-  process.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVvaGhmZXN5dW1pZ2JwcWpwYWNsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjQzNTQwNjIsImV4cCI6MjA3OTkzMDA2Mn0.YPZtQPf1w2Y2kFGg_05iqXpOqkcA1NR-Re34hZGqA7c";
+// Journal data comes from the live site itself (worker/functions/build-data.ts).
+const SITE_DATA_URL = process.env.SITE_DATA_URL || "https://threadandstack.com";
 
 interface SitemapEntry {
   path: string;
@@ -63,15 +60,7 @@ interface BlogSitemapEntry extends SitemapEntry {
 
 async function fetchBlogEntries(): Promise<BlogSitemapEntry[]> {
   try {
-    const res = await fetch(
-      `${SUPABASE_URL}/rest/v1/blog_posts_cache?select=slug,title,published_date,synced_at,header_image_url`,
-      {
-        headers: {
-          apikey: SUPABASE_ANON_KEY,
-          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-        },
-      }
-    );
+    const res = await fetch(`${SITE_DATA_URL}/api/fn/build-data?table=blog_posts_cache`);
     if (!res.ok) {
       console.warn(`[sitemap] blog fetch failed: ${res.status} ${res.statusText}`);
       return [];
