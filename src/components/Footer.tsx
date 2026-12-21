@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { Linkedin } from "lucide-react";
 import { trackFooterLinkClick } from "@/hooks/useAnalytics";
@@ -108,20 +109,20 @@ export const Footer = () => {
             &copy; {new Date().getFullYear()} Thread & Stack. All rights reserved.
           </p>
           <div className="flex gap-6">
-            <a
-              href="/privacy"
+            <Link
+              to="/privacy"
               className={`${hover} transition-colors`}
               onClick={() => trackFooterLinkClick("Privacy Policy", "legal")}
             >
               Privacy Policy
-            </a>
-            <a
-              href="/data-guarantee"
+            </Link>
+            <Link
+              to="/data-guarantee"
               className={`${hover} transition-colors`}
               onClick={() => trackFooterLinkClick("Data Guarantee", "legal")}
             >
               Data Guarantee
-            </a>
+            </Link>
           </div>
         </div>
       </div>

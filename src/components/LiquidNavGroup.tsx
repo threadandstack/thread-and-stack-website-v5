@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 
 type IconProps = { className?: string };
 
@@ -135,9 +135,9 @@ export const LiquidNavGroup = ({ items }: { items: readonly LiquidNavItem[] }) =
       {items.map(({ href, label, Icon, onClick }) => {
         const lit = href === activeHref || href === hovered;
         return (
-          <a
+          <Link
             key={href}
-            href={href}
+            to={href}
             ref={(el) => {
               itemRefs.current[href] = el;
             }}
@@ -152,7 +152,7 @@ export const LiquidNavGroup = ({ items }: { items: readonly LiquidNavItem[] }) =
               <Icon className="h-4 w-4 shrink-0" />
             </span>
             {label}
-          </a>
+          </Link>
         );
       })}
 

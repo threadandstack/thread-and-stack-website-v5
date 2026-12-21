@@ -83,6 +83,11 @@
         }
       }
     </script>
+      <!-- Each page ships a plain-text copy of its content for search engines and AI tools.
+         It is not drawn while the app starts (that caused a flash of unstyled text), and is
+         shown as normal when JavaScript is off. -->
+    <style>[data-prerender="static"]{display:none}</style>
+    <noscript><style>[data-prerender="static"]{display:block}</style></noscript>
   </head>
   <body>
     <div id="root"></div>

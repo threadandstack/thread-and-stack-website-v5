@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import { Menu, X, ChevronDown, User, Home, Compass, Layers, BookOpen, Rocket, Sun, Moon } from "lucide-react";
 import { ContactDrawer } from "@/components/ContactDrawer";
 import { LiquidNavGroup } from "@/components/LiquidNavGroup";
@@ -55,8 +56,8 @@ export const Navigation = ({ variant = "default", hideLogo = false, floatingBadg
   const defaultLinkColor = "text-foreground/70 hover:text-foreground";
 
   const NavItem = ({ href, label, icon: Icon, onClick, className = "" }: { href: string; label: string; icon: React.ComponentType<{ className?: string }>; onClick?: () => void; className?: string }) => (
-    <a
-      href={href}
+    <Link
+      to={href}
       className={`group flex items-center gap-0 ${navLinkClass} ${defaultLinkColor} pl-4 pr-4 py-2 rounded-full hover:bg-muted transition-all ${className}`}
       onClick={onClick}
     >
@@ -64,7 +65,7 @@ export const Navigation = ({ variant = "default", hideLogo = false, floatingBadg
         <Icon className="w-4 h-4 shrink-0" />
       </span>
       {label}
-    </a>
+    </Link>
   );
 
   return (
@@ -76,8 +77,8 @@ export const Navigation = ({ variant = "default", hideLogo = false, floatingBadg
           {hideLogo ? (
             <div />
           ) : (
-            <a
-              href="/"
+            <Link
+              to="/"
               className="block relative"
               onMouseEnter={() => setIsLogoHovered(true)}
               onMouseLeave={() => setIsLogoHovered(false)}
@@ -104,7 +105,7 @@ export const Navigation = ({ variant = "default", hideLogo = false, floatingBadg
                   maskPosition: "left center",
                 }}
               />
-            </a>
+            </Link>
           )}
 
           {/* Desktop pill nav */}
@@ -162,7 +163,7 @@ export const Navigation = ({ variant = "default", hideLogo = false, floatingBadg
 
             {/* Main nav pill */}
             <div className="flex items-center justify-between bg-background/95 backdrop-blur-md rounded-full px-4 py-2 shadow-[0_4px_24px_rgba(0,0,0,0.1)] border border-border/30">
-              <a href="/" className="block relative h-8 md:h-10 aspect-square" onMouseEnter={() => setIsLogoHovered(true)} onMouseLeave={() => setIsLogoHovered(false)}>
+              <Link to="/" className="block relative h-8 md:h-10 aspect-square" onMouseEnter={() => setIsLogoHovered(true)} onMouseLeave={() => setIsLogoHovered(false)}>
                 <img src={isDark ? WhiteStacked : BlackStacked} alt="Thread & Stack" className="h-8 md:h-10 w-auto transition-opacity duration-500" style={{ opacity: isLogoHovered ? 0 : 1 }} />
                 <div
                   aria-hidden
@@ -180,7 +181,7 @@ export const Navigation = ({ variant = "default", hideLogo = false, floatingBadg
                     maskPosition: "left center",
                   }}
                 />
-              </a>
+              </Link>
 
               {floatingBadge && <div className="ml-2 hidden sm:flex items-center">{floatingBadge}</div>}
 
@@ -225,27 +226,27 @@ export const Navigation = ({ variant = "default", hideLogo = false, floatingBadg
           </div>
 
           <div className="px-6 py-4 space-y-4 overflow-y-auto h-full">
-            <a href="/" className="block py-3 text-lg font-sans text-foreground/80 hover:text-foreground transition-colors not-italic" onClick={() => setIsMobileMenuOpen(false)}>
+            <Link to="/" className="block py-3 text-lg font-sans text-foreground/80 hover:text-foreground transition-colors not-italic" onClick={() => setIsMobileMenuOpen(false)}>
               Home
-            </a>
-            <a href="/about" className="block py-3 text-lg font-sans text-foreground/80 hover:text-foreground transition-colors not-italic" onClick={() => setIsMobileMenuOpen(false)}>
+            </Link>
+            <Link to="/about" className="block py-3 text-lg font-sans text-foreground/80 hover:text-foreground transition-colors not-italic" onClick={() => setIsMobileMenuOpen(false)}>
               About
-            </a>
-            <a href="/how-i-work" className="block py-3 text-lg font-sans text-foreground/80 hover:text-foreground transition-colors not-italic" onClick={() => setIsMobileMenuOpen(false)}>
+            </Link>
+            <Link to="/how-i-work" className="block py-3 text-lg font-sans text-foreground/80 hover:text-foreground transition-colors not-italic" onClick={() => setIsMobileMenuOpen(false)}>
               The T&S Way
-            </a>
+            </Link>
 
             <div className="border-t border-border/50 pt-4">
-              <a href="/services" className="block py-3 text-lg font-sans text-foreground/80 hover:text-foreground transition-colors not-italic" onClick={() => setIsMobileMenuOpen(false)}>
+              <Link to="/services" className="block py-3 text-lg font-sans text-foreground/80 hover:text-foreground transition-colors not-italic" onClick={() => setIsMobileMenuOpen(false)}>
                 Services
-              </a>
+              </Link>
             </div>
 
 
             <div className="border-t border-border/50 pt-4">
-              <a href="/journal" className="block py-3 text-lg font-sans text-foreground/80 hover:text-foreground transition-colors not-italic" onClick={() => setIsMobileMenuOpen(false)}>
+              <Link to="/journal" className="block py-3 text-lg font-sans text-foreground/80 hover:text-foreground transition-colors not-italic" onClick={() => setIsMobileMenuOpen(false)}>
                 Journal
-              </a>
+              </Link>
             </div>
 
 
