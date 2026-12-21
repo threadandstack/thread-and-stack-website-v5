@@ -21,9 +21,7 @@ Done: the root and `www` are custom domains on the Worker; `SITE_URL` is the liv
 
 Still to do:
 - Stripe: add a webhook for `https://threadandstack.com/api/fn/payments-webhook?env=live` (events `checkout.session.completed`, `checkout.session.async_payment_succeeded`) and save its signing secret as `STRIPE_WEBHOOK_SECRET`. Until then a booking is only recorded when the buyer returns to the thank-you page.
-- Render single pages on a cache miss in the Worker, then remove `worker/lib/old-backend.ts` and the `LOVABLE_*` vars. This is the last thing that calls the old backend.
-- Remove the `supabase/` folder, the Supabase client and its entries in the Content-Security-Policy in `index.html` once nothing calls the old backend. The old Co-Design drawer and thank-you page still call it and have no offer behind them.
+- Nothing on the site needs the old Lovable backend any more. Tidy-up left: remove the `supabase/` folder, replace the Supabase client (now only a wrapper that routes `functions.invoke` to `/api/fn/`) and drop its entries from the Content-Security-Policy in `index.html`. The old Co-Design drawer and thank-you page are the only code that still names an old-backend function, and they have no offer behind them.
 - DNS: remove the Lovable records (`notify` delegation and the four `lovable` verification records); repoint DMARC reports away from Lovable; turn on "Always Use HTTPS".
 - Resend: add a bounce and complaint webhook that feeds the suppression list.
-- Merge `cloudflare-migration` into `main` and make `main` the production branch in Cloudflare.
 - Journal posts share the site's general social image; only the structured data carries the post's own image (as before the move).

@@ -30,3 +30,22 @@ export async function runSync(env: Env, sync: { name: string; run: Sync }, optio
   console.log(`Notion sync (${sync.name}) ${response.ok ? "ok" : "FAILED"} in ${Date.now() - started}ms:`, JSON.stringify(result));
   return { ok: response.ok, result };
 }
+
+const SYNC_BY_NAME = Object.fromEntries(Object.values(SYNC_BY_CRON).map((sync) => [sync.name, sync]));
+// What each sync calls itself in the sync_metadata table.
+const SYNC_TYPE: Record<string, string> = { journal: "blog", builds: "builds", portfolio: "portfolio", events: "events" };
+
+/**
+ * For a page that is asked for but not in the cache yet: picks up anything edited in Notion since
+ * the last run, so the caller can look again. At most once a minute per sync, however many people
+ * ask, so a made-up address cannot be used to hammer Notion.
+ */
+export async function catchUp(env: Env, name: "journal" | "builds" | "portfolio" | "events"): Promise<boolean> {
+  const row = await env.DB.prepare("SELECT last_synced_at FROM sync_metadata WHERE sync_type = ?")
+    .bind(SYNC_TYPE[name])
+    .first<{ last_synced_at: string }>();
+  const last = row ? new Date(row.last_synced_at).getTime() : 0;
+  if (Date.now() - last < 60_000) return false;
+  const { ok } = await runSync(env, SYNC_BY_NAME[name]);
+  return ok;
+}

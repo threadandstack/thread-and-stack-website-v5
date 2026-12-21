@@ -19,7 +19,4 @@ export interface Env {
   // The site's public address, used in links inside emails.
   SITE_URL?: string;
 
-  // Temporary, public values for mirroring content from the old Lovable backend (see worker/sync).
-  LOVABLE_SUPABASE_URL?: string;
-  LOVABLE_SUPABASE_PUBLISHABLE_KEY?: string;
 }
