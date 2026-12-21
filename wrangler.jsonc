@@ -10,6 +10,11 @@
   // The Notion sync renders whole pages, which needs more than the default processing time.
   "limits": { "cpu_ms": 300000 },
   // Each branch gets its own preview address on workers.dev.
+  // The live addresses. Cloudflare creates and manages the DNS records for these.
+  "routes": [
+    { "pattern": "threadandstack.com", "custom_domain": true },
+    { "pattern": "www.threadandstack.com", "custom_domain": true }
+  ],
   "workers_dev": true,
   "preview_urls": true,
   // Needed by Cloudflare branch builds, which run "npx wrangler preview".
@@ -27,9 +32,8 @@
   // TEMPORARY: public details of the old Lovable backend. Only used as a fallback when a page is
   // asked for that is not in the cache yet (worker/lib/old-backend.ts). Goes at cutover.
   "vars": {
-    // Used for links inside emails (unsubscribe). Points at the preview until cutover;
-    // change to https://threadandstack.com when the domain moves.
-    "SITE_URL": "https://thread-and-stack-website.br-681.workers.dev",
+    // Used for links inside emails (unsubscribe).
+    "SITE_URL": "https://threadandstack.com",
     "LOVABLE_SUPABASE_URL": "https://uohhfesyumigbpqjpacl.supabase.co",
     "LOVABLE_SUPABASE_PUBLISHABLE_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVvaGhmZXN5dW1pZ2JwcWpwYWNsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjQzNTQwNjIsImV4cCI6MjA3OTkzMDA2Mn0.YPZtQPf1w2Y2kFGg_05iqXpOqkcA1NR-Re34hZGqA7c"
   },
