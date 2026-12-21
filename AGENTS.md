@@ -4,7 +4,7 @@
 - Keep session purchase configuration and legacy booking display in the pure shared co-creation-plans module so checkout, invoices, emails and the browser agree without exposing server credentials.
 - Preserve existing checkout function names, template keys and thank-you URLs for historic bookings; accept only current variants when creating new purchases.
 - Keep authored crawler content and sitemap/admin page inventories aligned with public service detail routes so new offers remain discoverable before and after prerendering.
-# Hosting and backend (move off Lovable, in progress on `cloudflare-migration`)
+# Hosting and backend (Cloudflare; live since 21 December 2026, built from `main`)
 
 - The site is a Vite build served as static files by a Cloudflare Worker (`wrangler.jsonc`); `worker/index.ts` handles only `/api/*`. Cloudflare builds and deploys on every push to the production branch; `bun.lock` is the only lockfile.
 - Backend functions live in `worker/functions/`, one file per function, registered in `worker/functions/index.ts` under the same name the old Supabase edge function had, and must return the same JSON so call sites do not change.
